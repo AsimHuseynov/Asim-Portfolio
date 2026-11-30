@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asim Huseynov</title>
+  <meta name="description" content="Personal portfolio of Asim Huseynov, a Computer Engineering student.">
+  <meta name="theme-color" content="#070b14">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="home-page">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">AH</span>
+        <span>Asim Huseynov</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="projects.html">Projects</a></li>
+        </ul>
+      </nav>
+      <a class="github-link" href="https://github.com/AsimHuseynov/Asim-Portfolio" aria-label="GitHub repository">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.61 1.21 3.24.93.1-.72.39-1.21.71-1.49-2.47-.28-5.06-1.24-5.06-5.51 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.11-1.45 3.04-1.15 3.04-1.15.61 1.54.23 2.68.12 2.96.72.78 1.14 1.78 1.14 3.01 0 4.28-2.6 5.22-5.08 5.5.4.35.76 1.03.76 2.08V22c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="content" class="page home-main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="hero__eyebrow"><span>HELLO, I'M</span><span class="hero__eyebrow-line" aria-hidden="true"></span></p>
+        <h1 id="hero-title">Asim Huseynov</h1>
+        <p class="hero__role">Computer Engineering Student</p>
+        <p class="hero__description">I'm a Computer Engineering student who enjoys exploring technology and discovering how things work. I'm always curious about new ideas and motivated to learn something new.</p>
+        <div class="hero__actions">
+          <a class="hero-button hero-button--primary" href="projects.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="currentColor"/></svg>
+            <span>Explore My Work</span>
+          </a>
+          <a class="hero-button hero-button--secondary" href="about.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20c.5-3.5 2.8-5.3 6.5-5.3s6 1.8 6.5 5.3z"/></svg>
+            <span>Get to Know Me</span>
+          </a>
+        </div>
+        <div class="profile-placeholder" role="img" aria-label="Placeholder for Asim Huseynov's profile photo">
+          <span class="profile-placeholder__frame">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5"/>
+              <path d="M4.5 20c.7-4 3.1-6 7.5-6s6.8 2 7.5 6"/>
+            </svg>
+          </span>
+          <span>Profile photo</span>
+        </div>
+      </div>
+
+      <section class="quick-overview" id="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+          <span>Quick Overview</span>
+        </h2>
+        <div class="overview-items">
+          <article class="overview-item">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="m2 9 12-6 12 6-12 6L2 9Z"/><path d="M6 12v7c4 4 12 4 16 0v-7M26 9v8"/></svg>
+            <p><strong>Computer Engineering</strong><span>ADA University</span></p>
+          </article>
+          <article class="overview-item">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="m16 4 8-2-2 8-9 9-6-6 9-9Z"/><path d="m7 13-4 1-1 6 6-1 1-4M14 20l-1 5 6-1 1-4"/><circle cx="18" cy="7" r="1.5"/></svg>
+            <p><strong>Learning &amp; Building</strong><span>Projects</span></p>
+          </article>
+          <article class="overview-item">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="m14 2 3.6 7.3 8 .1-5.9 5.2 2 8-7.7-4.3-7.7 4.3 2-8-5.9-5.2 8-.1L14 2Z"/></svg>
+            <p><strong>Exploring</strong><span>Technology</span></p>
+          </article>
+        </div>
+      </section>
+
+      <a class="scroll-down" href="#overview">
+        <span>Scroll Down</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p>Asim Huseynov</p>
+    <a href="https://github.com/AsimHuseynov/Asim-Portfolio">GitHub repository</a>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>
