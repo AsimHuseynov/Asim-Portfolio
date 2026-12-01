@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About · Asim Huseynov</title>
-  <meta name="description" content="Learn about Asim Huseynov, a first-year Computer Engineering student at ADA University.">
+  <meta name="description" content="Explore Asim Huseynov's personal universe and learn about his education, skills, interests, and goals.">
   <meta name="theme-color" content="#070b14">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,113 +40,155 @@
   </header>
 
   <main id="content" class="page about-main">
-    <section class="about-intro about-panel" aria-labelledby="about-title">
-      <p class="about-eyebrow">ABOUT ME</p>
-      <h1 id="about-title">About</h1>
-      <p class="about-intro__text">I'm a first-year Computer Engineering student at ADA University. I'm interested in technology and enjoy exploring how things work.</p>
+    <section class="universe-hero" aria-labelledby="about-title">
+      <h1 class="visually-hidden" id="about-title">About Asim Huseynov</h1>
+      <div class="planet-system">
+        <div class="planet-orbit planet-orbit--outer" aria-hidden="true"></div>
+        <div class="planet-orbit planet-orbit--inner" aria-hidden="true"></div>
+        <button class="planet planet--education" type="button" data-modal="education" aria-haspopup="dialog" aria-controls="universe-modal">
+          <span class="planet__label">Education</span>
+        </button>
+        <button class="planet planet--skills" type="button" data-modal="skills" aria-haspopup="dialog" aria-controls="universe-modal">
+          <span class="planet__label">Skills</span>
+        </button>
+        <div class="universe-profile">
+          <button class="universe-profile__trigger" type="button" data-modal="about-me" aria-haspopup="dialog" aria-controls="universe-modal" aria-label="About Me">
+            <img class="universe-profile__photo" src="assets/profile-photo.jpg" alt="">
+          </button>
+          <svg class="universe-profile__name" viewBox="0 0 360 100" role="img" aria-label="Asim Huseynov">
+            <defs>
+              <path id="profile-name-arc" d="M 60 0 Q 180 150 300 0"></path>
+            </defs>
+            <text>
+              <textPath href="#profile-name-arc" startOffset="50%" text-anchor="middle">Asim Huseynov</textPath>
+            </text>
+          </svg>
+        </div>
+        <button class="planet planet--interests" type="button" data-modal="interests" aria-haspopup="dialog" aria-controls="universe-modal">
+          <span class="planet__label">Interests</span>
+        </button>
+        <button class="planet planet--goals" type="button" data-modal="goals" aria-haspopup="dialog" aria-controls="universe-modal">
+          <span class="planet__label">Future Goals</span>
+        </button>
+      </div>
     </section>
+  </main>
 
-    <div class="about-layout">
-      <section class="about-panel about-education" aria-labelledby="education-title">
-        <p class="about-section-label">Education</p>
-        <h2 id="education-title">Computer Engineering</h2>
-        <p class="about-education__school">ADA University</p>
-        <span class="about-education__status">First-year student</span>
+  <dialog class="universe-modal" id="universe-modal" aria-labelledby="universe-modal-title" aria-modal="true">
+    <section class="universe-modal__panel" role="document">
+      <button class="universe-modal__close" type="button" aria-label="Close modal">X</button>
+      <div class="universe-modal__content" id="universe-modal-content"></div>
+    </section>
+  </dialog>
+
+  <template id="education-modal-content">
+    <p class="modal-eyebrow">My studies</p>
+    <h2 class="modal-title" id="universe-modal-title">Education</h2>
+    <div class="modal-copy">
+      <p>I'm a first-year Computer Engineering student at ADA University.</p>
+      <p>I'm interested in technology and enjoy exploring how things work.</p>
+    </div>
+  </template>
+
+  <template id="about-me-modal-content">
+    <p class="modal-eyebrow">A little more about me</p>
+    <h2 class="modal-title" id="universe-modal-title">About Me</h2>
+    <div class="modal-about-grid">
+      <section class="modal-about-card modal-about-card--wide">
+        <h3>Introduction</h3>
+        <p>I'm a first-year Computer Engineering student at ADA University. I'm interested in technology and enjoy exploring how things work.</p>
       </section>
-
-      <section class="about-panel about-skills" aria-labelledby="skills-title">
-        <div class="about-section-heading">
-          <div>
-            <p class="about-section-label">Growth and learning</p>
-            <h2 id="skills-title">Skill Tree</h2>
-          </div>
-          <p class="skill-tree-hint">Expand or collapse a category</p>
-        </div>
-        <div class="skill-categories">
-          <details class="skill-category" open>
-            <summary>Technical Skills</summary>
-            <div class="skill-list">
-              <div class="skill-item">
-                <div class="skill-item__heading">
-                  <span>Python</span>
-                  <span class="skill-score">35/100</span>
-                </div>
-                <progress class="skill-progress" value="35" max="100" aria-label="Python: 35 out of 100">35%</progress>
-              </div>
-              <div class="skill-item">
-                <div class="skill-item__heading">
-                  <span>Excel</span>
-                  <span class="skill-score skill-score--unrated">Not rated yet</span>
-                </div>
-              </div>
-            </div>
-          </details>
-
-          <details class="skill-category" open>
-            <summary>Thinking Skills</summary>
-            <div class="skill-list">
-              <div class="skill-item">
-                <div class="skill-item__heading">
-                  <span>Problem Solving</span>
-                  <span class="skill-score skill-score--unrated">Not rated yet</span>
-                </div>
-              </div>
-              <div class="skill-item">
-                <div class="skill-item__heading">
-                  <span>Logical Thinking</span>
-                  <span class="skill-score skill-score--unrated">Not rated yet</span>
-                </div>
-              </div>
-              <div class="skill-item">
-                <div class="skill-item__heading">
-                  <span>Creativity</span>
-                  <span class="skill-score skill-score--unrated">Not rated yet</span>
-                </div>
-              </div>
-            </div>
-          </details>
-
-          <details class="skill-category" open>
-            <summary>Language Skills</summary>
-            <div class="skill-list">
-              <div class="skill-item">
-                <div class="skill-item__heading">
-                  <span>Turkish</span>
-                  <span class="skill-score">77/100</span>
-                </div>
-                <progress class="skill-progress" value="77" max="100" aria-label="Turkish: 77 out of 100">77%</progress>
-              </div>
-              <div class="skill-item">
-                <div class="skill-item__heading">
-                  <span>English</span>
-                  <span class="skill-score">63/100</span>
-                </div>
-                <progress class="skill-progress" value="63" max="100" aria-label="English: 63 out of 100">63%</progress>
-              </div>
-            </div>
-          </details>
-        </div>
+      <section class="modal-about-card">
+        <h3>My Personality</h3>
+        <ul>
+          <li>Curious by nature.</li>
+          <li>Interested in discovering new ideas.</li>
+          <li>Enjoy solving problems.</li>
+          <li>Prefer independent work, but can also work in a friendly team.</li>
+        </ul>
       </section>
-
-      <section class="about-panel about-interests" aria-labelledby="interests-title">
-        <p class="about-section-label">What I enjoy</p>
-        <h2 id="interests-title">Interests</h2>
-        <ul class="interest-list">
+      <section class="modal-about-card">
+        <h3>What Motivates Me</h3>
+        <p>I'm motivated by the idea of building a career around something I genuinely enjoy.</p>
+      </section>
+      <section class="modal-about-card">
+        <h3>My Interests</h3>
+        <ul>
           <li>Artificial Intelligence</li>
           <li>Game Development</li>
           <li>Web Development</li>
-          <li>Manga, Manhwa and Manhua</li>
-          <li>Gaming and Movies</li>
         </ul>
       </section>
-
-      <section class="about-panel about-future-goals" aria-labelledby="goals-title">
-        <p class="about-section-label">Looking ahead</p>
-        <h2 id="goals-title">Future Goals</h2>
-        <p>I'm still exploring different areas of technology and discovering which path suits me best. My goal is to build a career in a technology-related field and work on things I enjoy.</p>
+      <section class="modal-about-card">
+        <h3>Outside Technology</h3>
+        <ul>
+          <li>Reading manga, manhwa and manhua.</li>
+          <li>Gaming.</li>
+          <li>Watching films.</li>
+        </ul>
+      </section>
+      <section class="modal-about-card modal-about-card--wide">
+        <h3>My Direction</h3>
+        <p>I'm still exploring different areas of technology and discovering which path suits me best. My goal is to build a career in a technology-related field.</p>
       </section>
     </div>
-  </main>
+  </template>
+
+  <template id="skills-modal-content">
+    <p class="modal-eyebrow">What I know so far</p>
+    <h2 class="modal-title" id="universe-modal-title">Skills</h2>
+    <div class="modal-skill-groups">
+      <section class="modal-skill-group" aria-labelledby="technical-skills-title">
+        <h3 id="technical-skills-title">Technical Skills</h3>
+        <div class="modal-skill">
+          <div class="modal-skill__heading"><span>Python</span><span>35/100</span></div>
+          <progress class="modal-skill__progress" value="35" max="100" aria-label="Python: 35 out of 100">35%</progress>
+        </div>
+        <div class="modal-skill">
+          <div class="modal-skill__heading"><span>Excel</span><span>No score yet</span></div>
+        </div>
+      </section>
+      <section class="modal-skill-group" aria-labelledby="thinking-skills-title">
+        <h3 id="thinking-skills-title">Thinking Skills</h3>
+        <ul class="modal-skill-list">
+          <li>Problem Solving</li>
+          <li>Logical Thinking</li>
+          <li>Creativity</li>
+        </ul>
+      </section>
+      <section class="modal-skill-group" aria-labelledby="language-skills-title">
+        <h3 id="language-skills-title">Language Skills</h3>
+        <div class="modal-skill">
+          <div class="modal-skill__heading"><span>English</span><span>63/100</span></div>
+          <progress class="modal-skill__progress" value="63" max="100" aria-label="English: 63 out of 100">63%</progress>
+        </div>
+        <div class="modal-skill">
+          <div class="modal-skill__heading"><span>Turkish</span><span>77/100</span></div>
+          <progress class="modal-skill__progress" value="77" max="100" aria-label="Turkish: 77 out of 100">77%</progress>
+        </div>
+      </section>
+    </div>
+  </template>
+
+  <template id="interests-modal-content">
+    <p class="modal-eyebrow">Things I enjoy</p>
+    <h2 class="modal-title" id="universe-modal-title">Interests</h2>
+    <div class="modal-interest-grid">
+      <article class="modal-interest-card"><span aria-hidden="true">✦</span><h3>Artificial Intelligence</h3></article>
+      <article class="modal-interest-card"><span aria-hidden="true">◈</span><h3>Game Development</h3></article>
+      <article class="modal-interest-card"><span aria-hidden="true">⌘</span><h3>Web Development</h3></article>
+      <article class="modal-interest-card"><span aria-hidden="true">✧</span><h3>Manga, Manhwa and Manhua</h3></article>
+      <article class="modal-interest-card"><span aria-hidden="true">◎</span><h3>Gaming and Films</h3></article>
+    </div>
+  </template>
+
+  <template id="goals-modal-content">
+    <p class="modal-eyebrow">Looking ahead</p>
+    <h2 class="modal-title" id="universe-modal-title">Future Goals</h2>
+    <div class="modal-copy">
+      <p>I'm still exploring different areas of technology and want to discover which path suits me best. My goal is to build a career in a technology-related field and work on things I enjoy.</p>
+    </div>
+  </template>
 
   <footer class="site-footer">
     <p>Asim Huseynov</p>
