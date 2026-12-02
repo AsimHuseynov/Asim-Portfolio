@@ -51,7 +51,7 @@
   <main id="content" class="page about-main">
     <section class="universe-hero" aria-labelledby="about-title">
       <h1 class="visually-hidden" id="about-title">About Asim Huseynov</h1>
-      <div class="planet-system">
+      <div class="planet-system is-initializing">
         <canvas class="universe-canvas" id="universe-canvas" aria-hidden="true"></canvas>
         <div class="planet-orbit planet-orbit--outer" aria-hidden="true"></div>
         <div class="planet-orbit planet-orbit--inner" aria-hidden="true"></div>
@@ -83,8 +83,21 @@
         <button class="planet planet--activities" type="button" data-modal="activities" aria-haspopup="dialog" aria-controls="universe-modal">
           <span class="planet__label">Activities</span>
         </button>
+        <ol class="meteor-fallback-list" aria-label="Galactic timeline milestones" hidden>
+          <li><button type="button" data-milestone="physics-olympiad">2021 · Physics Olympiad</button></li>
+          <li><button type="button" data-milestone="history-competition">2022 · History Competition</button></li>
+          <li><button type="button" data-milestone="certificate-of-honour">2025 · Certificate of Honour</button></li>
+          <li><button type="button" data-milestone="english-learning">2025–2026 · English Language Learning</button></li>
+          <li><button type="button" data-milestone="computer-engineering">2026–2027 · Computer Engineering at ADA University</button></li>
+        </ol>
+        <aside class="meteor-milestone-panel" role="dialog" aria-modal="true" aria-labelledby="meteor-milestone-title" aria-live="polite" hidden>
+          <button class="meteor-milestone-panel__close" type="button" aria-label="Close milestone details">×</button>
+          <p class="meteor-milestone-panel__eyebrow">Timeline milestone</p>
+          <h2 id="meteor-milestone-title"></h2>
+          <p class="meteor-milestone-panel__description"></p>
+        </aside>
         <button class="universe-reset-view" type="button" hidden>Reset View</button>
-        <p class="universe-scene-status" role="status" aria-live="polite" hidden></p>
+        <p class="universe-scene-status" role="status" aria-live="polite">Preparing the 3D universe…</p>
       </div>
     </section>
   </main>
@@ -108,7 +121,10 @@
     <p class="modal-eyebrow">Qualifications</p>
     <h2 class="modal-title" id="universe-modal-title">Qualifications</h2>
     <div class="modal-copy">
-      <p>Qualifications details will be added here when confirmed.</p>
+      <p><strong>2021 — Physics Olympiad</strong><br>Reached the final stage of the Republican Subject Olympiad in Physics.</p>
+      <p><strong>2022 — Second Place</strong><br>Awarded second place at school.</p>
+      <p><strong>2024–2025 — Mathematics Olympiad</strong><br>Reached the semifinal in Grade 11.</p>
+      <p><strong>2025 — Certificate of Honour</strong><br>Awarded by the Binagadi District Executive Authority for high academic achievement following a 662-point university admission result.</p>
     </div>
   </template>
 
@@ -116,7 +132,9 @@
     <p class="modal-eyebrow">Activities</p>
     <h2 class="modal-title" id="universe-modal-title">Activities</h2>
     <div class="modal-copy">
-      <p>Activities details will be added here when confirmed.</p>
+      <p><strong>Logic Gates Project</strong><br>Worked with a team to build NOT, AND, and OR logic gates using transistors and electronic components on a breadboard. My contribution focused on the OR gate. The team also built an XOR gate as a bonus with another team.</p>
+      <p><strong>LEGO Mindstorms EV3 Robotics</strong><br>Worked on a team line-following robot that completed a rectangular route and a more complex predefined path. I explained and presented the Motor Control and PID section, including line searching, sharp turns, PID correction, and speed adjustment.</p>
+      <p><strong>Hour of Code</strong><br>Introduced community participants to algorithms and coding through Microsoft MakeCode across Beginner, Medium, and Advanced stages. I explained and presented the Medium stage.</p>
     </div>
   </template>
 
@@ -213,6 +231,22 @@
     <a href="https://github.com/AsimHuseynov/Asim-Portfolio">GitHub repository</a>
   </footer>
   <script src="js/main.js"></script>
-  <script type="module" src="js/about-universe.js"></script>
+  <script type="module">
+    import("./js/about-universe.js").catch((error) => {
+      console.error("The About 3D scene could not be loaded.", error);
+      const system = document.querySelector(".planet-system");
+      const resetButton = document.querySelector(".universe-reset-view");
+      const sceneStatus = document.querySelector(".universe-scene-status");
+      const fallbackMilestones = document.querySelector(".meteor-fallback-list");
+      system?.classList.remove("is-initializing", "webgl-active", "is-dragging");
+      system?.classList.add("is-fallback");
+      if (resetButton) resetButton.hidden = true;
+      if (fallbackMilestones) fallbackMilestones.hidden = false;
+      if (sceneStatus) {
+        sceneStatus.textContent = "The 3D universe could not be loaded. The static planet view is available instead.";
+        sceneStatus.hidden = false;
+      }
+    });
+  </script>
 </body>
 </html>

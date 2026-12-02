@@ -2,6 +2,7 @@
   display: none;
 }
 
+.planet-system.is-initializing,
 .planet-system.webgl-active {
   display: block;
   width: min(100%, 1120px);
@@ -12,6 +13,26 @@
   background:
     radial-gradient(ellipse at 50% 48%, rgba(12, 19, 42, 0.12), transparent 62%),
     linear-gradient(180deg, rgba(4, 8, 20, 0.08), rgba(4, 8, 20, 0.02));
+}
+
+.planet-system.is-initializing .planet-orbit,
+.planet-system.is-initializing .planet,
+.planet-system.is-initializing .universe-profile,
+.planet-system.is-initializing .meteor-milestone-panel,
+.planet-system.is-initializing .meteor-fallback-list,
+.planet-system.is-initializing .universe-reset-view {
+  visibility: hidden;
+}
+
+.planet-system.is-initializing .universe-scene-status:not([hidden]) {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  transform: translate(-50%, -50%);
+  text-align: center;
 }
 
 .planet-system.webgl-active .universe-canvas {
@@ -30,6 +51,125 @@
 
 .planet-system.webgl-active .planet-orbit {
   display: none;
+}
+
+.meteor-milestone-panel__close:focus-visible,
+.meteor-fallback-list button:focus-visible {
+  outline: 2px solid #e8f2ff;
+  outline-offset: 3px;
+}
+
+.meteor-milestone-panel {
+  position: absolute;
+  z-index: 6;
+  bottom: 1rem;
+  left: 1rem;
+  width: min(340px, calc(100% - 2rem));
+  padding: 1rem 2.8rem 1rem 1.1rem;
+  border: 1px solid rgba(151, 174, 241, 0.35);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(11, 19, 40, 0.94), rgba(17, 15, 42, 0.92));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), 0 0 28px rgba(89, 107, 230, 0.15);
+  color: #eaf2ff;
+  backdrop-filter: blur(14px);
+}
+
+.meteor-milestone-panel[hidden],
+.meteor-fallback-list[hidden] {
+  display: none;
+}
+
+.meteor-milestone-panel__close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(164, 190, 245, 0.28);
+  border-radius: 50%;
+  background: rgba(15, 25, 50, 0.86);
+  color: #eaf2ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.meteor-milestone-panel__eyebrow {
+  margin: 0 0 0.3rem;
+  color: #9dcaff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.meteor-milestone-panel h2 {
+  margin: 0;
+  color: #f3f6ff;
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.meteor-milestone-panel__description {
+  margin: 0.45rem 0 0;
+  color: #b7c5dc;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.meteor-fallback-list {
+  display: none;
+}
+
+.planet-system.is-fallback {
+  height: auto;
+  overflow: visible;
+}
+
+.planet-system.is-fallback .meteor-fallback-list:not([hidden]) {
+  position: relative;
+  display: grid;
+  z-index: 4;
+  grid-column: 1 / -1;
+  grid-row: 4;
+  width: min(560px, calc(100% - 2rem));
+  align-content: start;
+  gap: 0.5rem;
+  margin: 1rem auto;
+  padding: 1rem;
+  border: 1px solid rgba(151, 174, 241, 0.3);
+  border-radius: 16px;
+  background: rgba(8, 15, 33, 0.82);
+  list-style: none;
+  backdrop-filter: blur(10px);
+}
+
+.planet-system.is-fallback .meteor-milestone-panel:not([hidden]) {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 5;
+  width: min(340px, calc(100% - 2rem));
+  margin: 0 auto 1rem;
+}
+
+.meteor-fallback-list button {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid rgba(126, 158, 226, 0.22);
+  border-radius: 10px;
+  background: rgba(20, 32, 63, 0.78);
+  color: #dce8ff;
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.meteor-fallback-list button:hover {
+  border-color: rgba(149, 174, 255, 0.68);
+  background: rgba(40, 52, 94, 0.86);
 }
 
 .planet-system.webgl-active .planet {
@@ -159,6 +299,7 @@
 }
 
 @media (max-width: 800px) {
+  .planet-system.is-initializing,
   .planet-system.webgl-active {
     height: clamp(460px, 72svh, 640px);
     border-radius: 18px;
@@ -168,6 +309,28 @@
     right: 50%;
     bottom: 0.75rem;
     transform: translateX(50%);
+  }
+
+  .meteor-milestone-panel {
+    top: 0.75rem;
+    right: auto;
+    bottom: auto;
+    left: 0.75rem;
+    width: min(300px, calc(100% - 1.5rem));
+  }
+
+  .planet-system.is-fallback .meteor-fallback-list:not([hidden]) {
+    grid-row: 5;
+    width: min(560px, calc(100% - 1.5rem));
+  }
+
+  .planet-system.is-fallback {
+    grid-template-rows: 200px repeat(3, minmax(130px, auto)) auto auto;
+  }
+
+  .planet-system.is-fallback .meteor-milestone-panel:not([hidden]) {
+    grid-row: 6;
+    width: min(340px, calc(100% - 1.5rem));
   }
 
   .universe-scene-status:not([hidden]) {

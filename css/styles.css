@@ -805,14 +805,18 @@ h1 {
 
 .profile-placeholder {
   position: absolute;
-  top: 11.2rem;
-  left: 82%;
-  width: 180px;
-  height: 180px;
+  top: 3.4rem;
+  left: clamp(31rem, calc(50vw - 3rem), 38rem);
+  width: 132px;
+  height: 132px;
   border: 2px solid rgba(133, 176, 255, 0.78);
   border-radius: 50%;
   background: #10182d;
   box-shadow: 0 0 0 6px rgba(92, 130, 221, 0.12), 0 0 34px rgba(58, 128, 255, 0.28), 0 0 54px rgba(149, 83, 242, 0.16);
+}
+
+.hero__title-row {
+  display: block;
 }
 
 .profile-placeholder__image {
@@ -829,31 +833,40 @@ h1 {
 }
 
 @media (max-width: 1100px) {
-  .profile-placeholder {
-    position: static;
+  .hero__title-row {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
-    width: fit-content;
-    height: auto;
-    margin-top: 1rem;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: #aeb8cc;
-    font-size: 0.82rem;
+    gap: clamp(0.5rem, 2.4vw, 0.9rem);
+    min-width: 0;
+  }
+
+  .hero__title-row h1 {
+    min-width: 0;
+  }
+
+  .profile-placeholder {
+    position: relative;
+    top: auto;
+    left: auto;
+    flex: 0 0 clamp(40px, 11vw, 52px);
+    width: clamp(40px, 11vw, 52px);
+    height: clamp(40px, 11vw, 52px);
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid rgba(133, 176, 255, 0.78);
+    border-radius: 50%;
+    background: #10182d;
+    box-shadow: 0 0 0 4px rgba(92, 130, 221, 0.12), 0 0 22px rgba(58, 128, 255, 0.22);
   }
 
   .profile-placeholder__image {
-    width: 36px;
-    height: 36px;
-    border: 1px dashed rgba(160, 190, 238, 0.56);
-    background: rgba(5, 12, 26, 0.52);
+    width: 100%;
+    height: 100%;
+    border: 0;
   }
 
   .profile-placeholder > span {
-    display: inline;
+    display: none;
   }
 }
 
@@ -1332,6 +1345,19 @@ h1 {
   padding: clamp(1rem, 2.2vw, 1.8rem);
 }
 
+.project-card--split {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 2.2vw, 1.8rem);
+}
+
+.project-card--split .project-card__content {
+  padding: 0.25rem;
+}
+
 .project-card__figure {
   min-width: 0;
   margin: 0;
@@ -1623,6 +1649,11 @@ h1 {
   }
 
   .project-card--featured {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .project-card--split {
     grid-template-columns: 1fr;
     gap: 1rem;
   }

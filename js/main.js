@@ -39,19 +39,33 @@ const universeModal = document.querySelector(".universe-modal");
 const modalPanel = document.querySelector(".universe-modal__panel");
 const modalContent = document.querySelector(".universe-modal__content");
 const modalClose = document.querySelector(".universe-modal__close");
+const meteorMilestonePanel = document.querySelector(".meteor-milestone-panel");
+const meteorMilestoneTitle = document.querySelector("#meteor-milestone-title");
+const meteorMilestoneDescription = document.querySelector(".meteor-milestone-panel__description");
+const meteorMilestoneClose = document.querySelector(".meteor-milestone-panel__close");
 
-if (planetSystem && universeModal && modalPanel && modalContent && modalClose) {
-  let activeSelection = null;
+if (
+  planetSystem &&
+  universeModal &&
+  modalPanel &&
+  modalContent &&
+  modalClose &&
+  meteorMilestonePanel &&
+  meteorMilestoneTitle &&
+  meteorMilestoneDescription &&
+  meteorMilestoneClose
+) {
+  let activeInformation = null;
 
-  const isInsidePanel = (x, y) => {
-    const bounds = modalPanel.getBoundingClientRect();
+  const isInsideActivePanel = (x, y) => {
+    if (!activeInformation) {
+      return false;
+    }
+
+    const panel = activeInformation.type === "planet" ? modalPanel : meteorMilestonePanel;
+    const bounds = panel.getBoundingClientRect();
     return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
   };
-
-  const selectionAtPoint = (x, y) => [...planetSystem.querySelectorAll("[data-modal]")].find((selection) => {
-    const bounds = selection.getBoundingClientRect();
-    return x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom;
-  });
 
   const placeModal = (selection) => {
     const viewportWidth = document.documentElement.clientWidth;
@@ -133,33 +147,102 @@ if (planetSystem && universeModal && modalPanel && modalContent && modalClose) {
     }
   };
 
-  const closeModal = () => {
-    if (!universeModal.open) {
+  const closeActiveInformation = (restoreFocus = true) => {
+    if (!activeInformation) {
       return;
     }
 
-    universeModal.close();
-    if (activeSelection && activeSelection.isConnected) {
-      activeSelection.focus({ preventScroll: true });
+    const previousInformation = activeInformation;
+    activeInformation = null;
+
+    if (previousInformation.type === "planet") {
+      if (universeModal.open) {
+        universeModal.close();
+      }
+    } else {
+      meteorMilestonePanel.hidden = true;
     }
-    activeSelection = null;
+
+    if (restoreFocus && previousInformation.selection?.isConnected) {
+      previousInformation.selection.focus({ preventScroll: true });
+    }
   };
 
-  const openModal = (selection) => {
+  let modalPointerGesture = null;
+  let suppressClickAfterDrag = false;
+
+  document.addEventListener("pointerdown", (event) => {
+    suppressClickAfterDrag = false;
+    if (!activeInformation || !event.isPrimary || event.button !== 0) {
+      modalPointerGesture = null;
+      return;
+    }
+
+    modalPointerGesture = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+    };
+  }, true);
+
+  document.addEventListener("pointermove", (event) => {
+    if (!modalPointerGesture || event.pointerId !== modalPointerGesture.pointerId) {
+      return;
+    }
+
+    if (Math.hypot(event.clientX - modalPointerGesture.startX, event.clientY - modalPointerGesture.startY) > 7) {
+      modalPointerGesture.moved = true;
+    }
+  }, true);
+
+  document.addEventListener("pointerup", (event) => {
+    if (!modalPointerGesture || event.pointerId !== modalPointerGesture.pointerId) {
+      return;
+    }
+
+    suppressClickAfterDrag = modalPointerGesture.moved;
+    modalPointerGesture = null;
+  }, true);
+
+  document.addEventListener("pointercancel", (event) => {
+    if (modalPointerGesture && event.pointerId === modalPointerGesture.pointerId) {
+      modalPointerGesture = null;
+      suppressClickAfterDrag = false;
+    }
+  }, true);
+
+  const openPlanetInformation = (selection) => {
     const template = document.getElementById(`${selection.dataset.modal}-modal-content`);
     if (!(template instanceof HTMLTemplateElement)) {
       console.error(`Missing modal content for "${selection.dataset.modal}".`);
       return;
     }
 
+    closeActiveInformation(false);
     modalContent.replaceChildren(template.content.cloneNode(true));
     if (!universeModal.open) {
       universeModal.show();
     }
-    activeSelection = selection;
+    activeInformation = { type: "planet", selection };
     modalPanel.scrollTop = 0;
     placeModal(selection);
     modalClose.focus({ preventScroll: true });
+  };
+
+  const openMilestoneInformation = (milestone) => {
+    if (!milestone?.title || !milestone.description) {
+      console.error("Timeline milestone information is missing its title or description.");
+      return;
+    }
+
+    closeActiveInformation(false);
+    meteorMilestoneTitle.textContent = milestone.title;
+    meteorMilestoneDescription.textContent = milestone.description;
+    meteorMilestonePanel.hidden = false;
+    meteorMilestonePanel.scrollTop = 0;
+    activeInformation = { type: "milestone", selection: null };
+    meteorMilestoneClose.focus({ preventScroll: true });
   };
 
   planetSystem.addEventListener("click", (event) => {
@@ -173,68 +256,84 @@ if (planetSystem && universeModal && modalPanel && modalContent && modalClose) {
     }
 
     event.preventDefault();
-    openModal(planet);
+    openPlanetInformation(planet);
   });
 
-  modalClose.addEventListener("click", closeModal);
+  planetSystem.addEventListener("universe:open-milestone", (event) => {
+    openMilestoneInformation(event.detail);
+  });
+
+  modalClose.addEventListener("click", () => closeActiveInformation());
+  meteorMilestoneClose.addEventListener("click", () => closeActiveInformation());
 
   document.addEventListener("click", (event) => {
-    if (!universeModal.open) {
+    if (!activeInformation) {
       return;
     }
 
-    if (event.target instanceof Node && modalClose.contains(event.target)) {
-      return;
-    }
-
-    const clickedSelection = event.target instanceof Element
-      ? event.target.closest("[data-modal]")
-      : null;
-    const selection = clickedSelection && planetSystem.contains(clickedSelection)
-      ? clickedSelection
-      : selectionAtPoint(event.clientX, event.clientY);
-    if (selection) {
-      event.preventDefault();
-      event.stopPropagation();
-      openModal(selection);
-      return;
-    }
-
-    if (isInsidePanel(event.clientX, event.clientY)) {
+    if (suppressClickAfterDrag && event.detail > 0) {
+      suppressClickAfterDrag = false;
       event.preventDefault();
       event.stopPropagation();
       return;
     }
+    suppressClickAfterDrag = false;
 
-    event.preventDefault();
-    event.stopPropagation();
-    closeModal();
+    if (
+      event.target instanceof Node &&
+      (modalClose.contains(event.target) || meteorMilestoneClose.contains(event.target))
+    ) {
+      return;
+    }
+
+    const target = event.target instanceof Element ? event.target : null;
+    const selection = target?.closest("[data-modal]");
+    if (selection && planetSystem.contains(selection)) {
+      event.preventDefault();
+      event.stopPropagation();
+      openPlanetInformation(selection);
+      return;
+    }
+
+    if (target?.closest("[data-milestone]")) {
+      return;
+    }
+
+    if (isInsideActivePanel(event.clientX, event.clientY)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    closeActiveInformation(false);
   }, true);
 
   document.addEventListener("wheel", (event) => {
-    if (!universeModal.open || !isInsidePanel(event.clientX, event.clientY)) {
+    if (!activeInformation || !isInsideActivePanel(event.clientX, event.clientY)) {
       return;
     }
 
-    modalPanel.scrollTop += event.deltaY;
+    const panel = activeInformation.type === "planet" ? modalPanel : meteorMilestonePanel;
+    panel.scrollTop += event.deltaY;
     event.preventDefault();
   }, { capture: true, passive: false });
 
   let lastTouchY = null;
   document.addEventListener("touchstart", (event) => {
     const touch = event.touches[0];
-    lastTouchY = universeModal.open && touch && isInsidePanel(touch.clientX, touch.clientY)
+    lastTouchY = activeInformation && touch && isInsideActivePanel(touch.clientX, touch.clientY)
       ? touch.clientY
       : null;
   }, { capture: true, passive: true });
 
   document.addEventListener("touchmove", (event) => {
     const touch = event.touches[0];
-    if (!universeModal.open || lastTouchY === null || !touch) {
+    if (!activeInformation || lastTouchY === null || !touch) {
       return;
     }
 
-    modalPanel.scrollTop += lastTouchY - touch.clientY;
+    const panel = activeInformation.type === "planet" ? modalPanel : meteorMilestonePanel;
+    panel.scrollTop += lastTouchY - touch.clientY;
     lastTouchY = touch.clientY;
     event.preventDefault();
   }, { capture: true, passive: false });
@@ -244,30 +343,33 @@ if (planetSystem && universeModal && modalPanel && modalContent && modalClose) {
   }, { capture: true, passive: true });
 
   document.addEventListener("keydown", (event) => {
-    if (!universeModal.open) {
+    if (!activeInformation) {
       return;
     }
 
     if (event.key === "Escape") {
       event.preventDefault();
-      closeModal();
+      closeActiveInformation();
       return;
     }
 
+    const panel = activeInformation.type === "planet" ? modalPanel : meteorMilestonePanel;
     if (event.key === "PageDown" || event.key === "ArrowDown") {
-      modalPanel.scrollTop += modalPanel.clientHeight * 0.75;
+      panel.scrollTop += panel.clientHeight * 0.75;
       event.preventDefault();
       return;
     }
 
     if (event.key === "PageUp" || event.key === "ArrowUp") {
-      modalPanel.scrollTop -= modalPanel.clientHeight * 0.75;
+      panel.scrollTop -= panel.clientHeight * 0.75;
       event.preventDefault();
       return;
     }
 
     if (event.key === "Tab") {
-      const focusTargets = [modalClose, ...planetSystem.querySelectorAll("[data-modal]")];
+      const focusTargets = activeInformation.type === "planet"
+        ? [modalClose, ...planetSystem.querySelectorAll("[data-modal]")]
+        : [meteorMilestoneClose];
       const currentIndex = focusTargets.indexOf(document.activeElement);
       const direction = event.shiftKey ? -1 : 1;
       const nextIndex = currentIndex < 0
@@ -280,12 +382,18 @@ if (planetSystem && universeModal && modalPanel && modalContent && modalClose) {
 
   universeModal.addEventListener("cancel", (event) => {
     event.preventDefault();
-    closeModal();
+    closeActiveInformation();
+  });
+
+  universeModal.addEventListener("close", () => {
+    if (activeInformation?.type === "planet") {
+      activeInformation = null;
+    }
   });
 
   const repositionOpenModal = () => {
-    if (universeModal.open && activeSelection) {
-      placeModal(activeSelection);
+    if (activeInformation?.type === "planet" && universeModal.open) {
+      placeModal(activeInformation.selection);
     }
   };
 

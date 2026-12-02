@@ -8,6 +8,8 @@ const sceneStatus = document.querySelector(".universe-scene-status");
 const profileTrigger = document.querySelector(".universe-profile__trigger");
 const profileName = document.querySelector(".universe-profile__name");
 const planetButtons = [...document.querySelectorAll(".planet-system .planet[data-modal]")];
+const meteorFallbackList = document.querySelector(".meteor-fallback-list");
+const meteorMilestonePanel = document.querySelector(".meteor-milestone-panel");
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const planetDefinitions = [
@@ -18,7 +20,7 @@ const planetDefinitions = [
     pattern: "continents",
     atmosphere: "#70c7ff",
     orbitRadius: 2.65,
-    radius: 0.76,
+    radius: 1.01232,
     orbitPeriod: 240,
     spinPeriod: 54,
     inclination: 12,
@@ -31,8 +33,8 @@ const planetDefinitions = [
     palette: ["#100a29", "#493078", "#9262c9", "#d4b7f4"],
     pattern: "bands",
     atmosphere: "#a77aff",
-    orbitRadius: 4.35,
-    radius: 0.72,
+    orbitRadius: 4.68136,
+    radius: 0.95904,
     orbitPeriod: 300,
     spinPeriod: 42,
     inclination: 24,
@@ -45,8 +47,8 @@ const planetDefinitions = [
     palette: ["#21172b", "#68495b", "#ad7757", "#ead2a3"],
     pattern: "rocky",
     atmosphere: "#f1b878",
-    orbitRadius: 6.05,
-    radius: 0.78,
+    orbitRadius: 6.76,
+    radius: 1.07,
     orbitPeriod: 390,
     spinPeriod: 48,
     inclination: 37,
@@ -59,8 +61,8 @@ const planetDefinitions = [
     palette: ["#071c2a", "#205362", "#4d927e", "#b5dcb8"],
     pattern: "bands",
     atmosphere: "#70d8bd",
-    orbitRadius: 7.75,
-    radius: 0.74,
+    orbitRadius: 8.844,
+    radius: 0.98568,
     orbitPeriod: 500,
     spinPeriod: 52,
     inclination: 50,
@@ -73,8 +75,8 @@ const planetDefinitions = [
     palette: ["#07172c", "#1a526b", "#4c9fab", "#c2edf0"],
     pattern: "craters",
     atmosphere: "#65cee0",
-    orbitRadius: 9.45,
-    radius: 0.7,
+    orbitRadius: 10.80208,
+    radius: 0.9324,
     orbitPeriod: 630,
     spinPeriod: 60,
     inclination: 63,
@@ -83,15 +85,97 @@ const planetDefinitions = [
   },
 ];
 
+const milestoneDefinitions = [
+  {
+    id: "physics-olympiad",
+    title: "2021 · Physics Olympiad",
+    description: "Physics Olympiad, 2021.",
+  },
+  {
+    id: "history-competition",
+    title: "2022 · History Competition",
+    description: "History Competition, 2022.",
+  },
+  {
+    id: "certificate-of-honour",
+    title: "2025 · Certificate of Honour",
+    description: "Certificate of Honour, 2025.",
+  },
+  {
+    id: "english-learning",
+    title: "2025–2026 · English Language Learning",
+    description: "English Language Learning during 2025–2026.",
+  },
+  {
+    id: "computer-engineering",
+    title: "2026–2027 · Computer Engineering at ADA University",
+    description: "Computer Engineering at ADA University during 2026–2027.",
+  },
+];
+
+const meteorCurves = [
+  [0.42, 0.31, 0.06, 0.2],
+  [-0.42, -0.31, 0.06, 0.4],
+  [0.2, -0.31, 0.1, 0.7],
+  [-0.2, 0.31, -0.06, 0.8],
+  [0.5, -0.2, 0.07, 0.2],
+  [-0.5, 0.2, -0.07, 0.3],
+  [0, 0.4, 0.09, 0.5],
+  [0, -0.4, -0.09, 0.7],
+  [0.3, 0.3, 0, 1],
+  [-0.3, -0.3, 0, 1.3],
+  [0.4, -0.3, 0.07, 0.4],
+  [-0.4, 0.3, -0.07, 0.8],
+  [0.5, 0.2, -0.08, 0.9],
+  [-0.5, -0.2, 0.08, 0.6],
+];
+const meteorProfiles = [-6, 0, 6].flatMap((depth) => meteorCurves.map(
+  ([base, amplitude, sway, phase]) => ({ base, amplitude, sway, phase, depth }),
+));
+const meteorMilestoneFractions = [0.83, 0.665, 0.5, 0.335, 0.17];
+const meteorMilestoneColors = ["#6848aa", "#5671bf", "#4f81ba", "#8058bb", "#5c76bc"]
+  .map((color) => new THREE.Color(color));
+const meteorPassDuration = 150;
+const meteorGapDuration = 8;
+const meteorTailSegments = 64;
+const meteorTailLengthMax = 6.5;
+const meteorMilestoneHitRadius = 0.198 * 1.3;
+const meteorEnvelopeRadius = 0.825;
+const meteorCollisionClearance = meteorEnvelopeRadius + 0.1;
+const meteorOrbitClearance = meteorEnvelopeRadius + 0.15;
+
 const sunRadius = 1.35;
 const planetMeshes = new Map();
 const orbitLines = new Map();
 const raycaster = new THREE.Raycaster();
 const pointerNdc = new THREE.Vector2();
+const pointerInteraction = {
+  pointerId: null,
+  startX: 0,
+  startY: 0,
+  moved: false,
+  clickAllowed: false,
+  upX: 0,
+  upY: 0,
+  upPointerId: null,
+};
 const temporaryCenter = new THREE.Vector3();
 const temporaryEdge = new THREE.Vector3();
 const cameraRight = new THREE.Vector3();
 const orbitalPosition = new THREE.Vector3();
+const meteorPoint = new THREE.Vector3();
+const meteorLocalPoint = new THREE.Vector3();
+const meteorPlanetPositions = planetDefinitions.map(() => new THREE.Vector3());
+const meteorOrbitPlanes = planetDefinitions.map((definition) => {
+  const inclination = THREE.MathUtils.degToRad(definition.inclination);
+  const ascendingNode = THREE.MathUtils.degToRad(definition.ascendingNode);
+  return {
+    radius: definition.orbitRadius,
+    normalX: Math.sin(ascendingNode) * Math.sin(inclination),
+    normalY: -Math.cos(ascendingNode) * Math.sin(inclination),
+    normalZ: Math.cos(inclination),
+  };
+});
 
 let renderer = null;
 let controls = null;
@@ -107,8 +191,16 @@ let needsRender = true;
 let frameScheduled = false;
 let settlingUntil = 0;
 let visible = true;
+let sceneReady = false;
 let initialCameraPosition = new THREE.Vector3();
 let initialDistance = 1;
+let meteorGroup = null;
+let meteorTail = null;
+let meteorMarkerHitTargets = [];
+let meteorState = null;
+let meteorPassIndex = -1;
+let meteorPreviousProfile = -1;
+let meteorEpoch = 0;
 
 const profilePhotoUrl = new URL("../assets/profile-photo.png", import.meta.url).href;
 const desktopQuery = window.matchMedia("(min-width: 801px)");
@@ -120,10 +212,17 @@ function showFallback(message, error) {
     console.warn(message);
   }
 
-  system.classList.remove("webgl-active", "is-dragging");
+  system.classList.remove("is-initializing", "webgl-active", "is-dragging");
+  system.classList.add("is-fallback");
   resetButton.hidden = true;
   sceneStatus.textContent = message;
   sceneStatus.hidden = false;
+  if (meteorFallbackList) {
+    meteorFallbackList.hidden = false;
+  }
+  if (meteorGroup) {
+    setMeteorVisible(false);
+  }
 
   if (renderer) {
     renderer.setAnimationLoop(null);
@@ -170,10 +269,17 @@ function createProfilePhotoTexture(profileTexture) {
   return texture;
 }
 
-function createSphericalCapGeometry(radius, angularRadius, radialSegments = 24, angularSegments = 64) {
-  const positions = [0, 0, radius];
+function createSphericalCapGeometry(radius, angularRadius, radialSegments = 24, angularSegments = 64, facing = 1) {
+  const positions = [0, 0, radius * facing];
   const uvs = [0.5, 0.5];
   const indices = [];
+  const addFace = (first, second, third) => {
+    if (facing < 0) {
+      indices.push(first, third, second);
+    } else {
+      indices.push(first, second, third);
+    }
+  };
 
   for (let ring = 1; ring <= radialSegments; ring += 1) {
     const polarAngle = angularRadius * ring / radialSegments;
@@ -182,7 +288,7 @@ function createSphericalCapGeometry(radius, angularRadius, radialSegments = 24, 
       const azimuth = segment / angularSegments * Math.PI * 2;
       const x = ringRadius * Math.cos(azimuth);
       const y = ringRadius * Math.sin(azimuth);
-      positions.push(radius * x, radius * y, radius * Math.cos(polarAngle));
+      positions.push(radius * x, radius * y, radius * Math.cos(polarAngle) * facing);
 
       const uvRadius = ringRadius / Math.sin(angularRadius);
       uvs.push(0.5 + uvRadius * Math.cos(azimuth) * 0.5, 0.5 + uvRadius * Math.sin(azimuth) * 0.5);
@@ -192,7 +298,7 @@ function createSphericalCapGeometry(radius, angularRadius, radialSegments = 24, 
   const firstRingStart = 1;
   for (let segment = 0; segment < angularSegments; segment += 1) {
     const nextSegment = (segment + 1) % angularSegments;
-    indices.push(0, firstRingStart + segment, firstRingStart + nextSegment);
+    addFace(0, firstRingStart + segment, firstRingStart + nextSegment);
   }
 
   for (let ring = 1; ring < radialSegments; ring += 1) {
@@ -204,7 +310,8 @@ function createSphericalCapGeometry(radius, angularRadius, radialSegments = 24, 
       const innerNext = innerRingStart + nextSegment;
       const outer = outerRingStart + segment;
       const outerNext = outerRingStart + nextSegment;
-      indices.push(inner, outer, innerNext, innerNext, outer, outerNext);
+      addFace(inner, outer, innerNext);
+      addFace(innerNext, outer, outerNext);
     }
   }
 
@@ -342,7 +449,7 @@ function createSurfaceLabelTexture(definition, resolution) {
     throw new Error(`Could not create the ${definition.label} label texture.`);
   }
 
-  const labelSize = Math.round(resolution * (definition.label.length > 10 ? 0.036 : 0.046));
+  const labelSize = Math.round(resolution * (definition.label.length > 10 ? 0.0448 : 0.05824));
   context.font = `700 ${labelSize}px Outfit, Arial, sans-serif`;
   context.textAlign = "center";
   context.textBaseline = "middle";
@@ -441,6 +548,434 @@ function createStarField() {
   scene.add(stars);
 }
 
+function createMeteorGlowTexture() {
+  const glowCanvas = document.createElement("canvas");
+  glowCanvas.width = 256;
+  glowCanvas.height = 256;
+  const context = glowCanvas.getContext("2d");
+  if (!context) {
+    throw new Error("Could not create the timeline meteor glow.");
+  }
+
+  const gradient = context.createRadialGradient(128, 128, 8, 128, 128, 128);
+  gradient.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+  gradient.addColorStop(0.16, "rgba(148, 218, 255, 0.62)");
+  gradient.addColorStop(0.46, "rgba(103, 133, 255, 0.2)");
+  gradient.addColorStop(0.76, "rgba(169, 102, 255, 0.07)");
+  gradient.addColorStop(1, "rgba(110, 108, 255, 0)");
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, glowCanvas.width, glowCanvas.height);
+
+  const texture = new THREE.CanvasTexture(glowCanvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function getMeteorLocalPoint(tailFraction, tailLength, target = meteorLocalPoint) {
+  target.set(
+    -tailLength * tailFraction,
+    0.18 * Math.sin(Math.PI * tailFraction) + 0.05 * Math.sin(2 * Math.PI * tailFraction),
+    0,
+  );
+  return target;
+}
+
+function getMeteorHeadPosition(state, progress, target = meteorPoint) {
+  target.set(
+    state.startX + state.direction * state.travel * progress,
+    state.profile.base * state.viewHalfHeight +
+      state.profile.amplitude * state.viewHalfHeight * Math.sin(Math.PI * progress + state.profile.phase) +
+      state.profile.sway * state.viewHalfHeight * Math.sin(2 * Math.PI * progress + state.profile.phase * 0.7),
+    state.profile.depth,
+  );
+  return target;
+}
+
+function getMeteorHeading(state, progress) {
+  const verticalChange =
+    state.profile.amplitude * state.viewHalfHeight * Math.PI * Math.cos(Math.PI * progress + state.profile.phase) +
+    state.profile.sway * state.viewHalfHeight * 2 * Math.PI * Math.cos(2 * Math.PI * progress + state.profile.phase * 0.7);
+  return Math.atan2(verticalChange, state.direction * state.travel);
+}
+
+function getMeteorPoint(state, progress, tailFraction, target = meteorPoint) {
+  getMeteorHeadPosition(state, progress, target);
+  getMeteorLocalPoint(tailFraction, state.tailLength);
+  const heading = getMeteorHeading(state, progress);
+  const cosHeading = Math.cos(heading);
+  const sinHeading = Math.sin(heading);
+  const localX = meteorLocalPoint.x;
+  const localY = meteorLocalPoint.y;
+  target.x += cosHeading * localX - sinHeading * localY;
+  target.y += sinHeading * localX + cosHeading * localY;
+  return target;
+}
+
+function getMeteorTailRadius(tailFraction) {
+  return 0.0385 + 0.275 * Math.pow(1 - tailFraction, 0.95);
+}
+
+function createMeteorTubeGeometry() {
+  const radialSegments = 16;
+  const ringCount = meteorTailSegments + 1;
+  const positions = new Float32Array(ringCount * radialSegments * 3);
+  const colors = new Float32Array(positions.length);
+  const indices = [];
+  const headColor = new THREE.Color("#b9dcff");
+  const tailColor = new THREE.Color("#9874dc");
+  const radialNormal = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  const before = new THREE.Vector3();
+  const after = new THREE.Vector3();
+
+  for (let segment = 0; segment < ringCount; segment += 1) {
+    const fraction = segment / meteorTailSegments;
+    getMeteorLocalPoint(fraction, meteorTailLengthMax, center);
+    getMeteorLocalPoint(Math.max(0, fraction - 1 / meteorTailSegments), meteorTailLengthMax, before);
+    getMeteorLocalPoint(Math.min(1, fraction + 1 / meteorTailSegments), meteorTailLengthMax, after);
+    const tangentX = after.x - before.x;
+    const tangentY = after.y - before.y;
+    const tangentLength = Math.hypot(tangentX, tangentY) || 1;
+    radialNormal.set(-tangentY / tangentLength, tangentX / tangentLength, 0);
+    const radius = getMeteorTailRadius(fraction);
+    const color = headColor.clone().lerp(tailColor, Math.pow(fraction, 0.82));
+
+    for (let side = 0; side < radialSegments; side += 1) {
+      const angle = side / radialSegments * Math.PI * 2;
+      const offset = (segment * radialSegments + side) * 3;
+      positions[offset] = center.x + radialNormal.x * Math.cos(angle) * radius;
+      positions[offset + 1] = center.y + radialNormal.y * Math.cos(angle) * radius;
+      positions[offset + 2] = Math.sin(angle) * radius;
+      const angularDistance = Math.abs(Math.atan2(Math.sin(angle - Math.PI / 2), Math.cos(angle - Math.PI / 2)));
+      const vertexColor = color.clone();
+      meteorMilestoneFractions.forEach((milestoneFraction, milestoneIndex) => {
+        const along = Math.abs(fraction - milestoneFraction) / 0.033;
+        const around = angularDistance / 0.85;
+        const strength = Math.max(0, 1 - Math.max(along, around));
+        vertexColor.lerp(meteorMilestoneColors[milestoneIndex], strength);
+      });
+      colors[offset] = vertexColor.r;
+      colors[offset + 1] = vertexColor.g;
+      colors[offset + 2] = vertexColor.b;
+
+      if (segment < meteorTailSegments) {
+        const nextSide = (side + 1) % radialSegments;
+        const first = segment * radialSegments + side;
+        const next = segment * radialSegments + nextSide;
+        const nextRing = (segment + 1) * radialSegments;
+        indices.push(first, nextRing + side, next, next, nextRing + side, nextRing + nextSide);
+      }
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function addMeteorMilestonePatches(tail) {
+  const geometry = new THREE.CircleGeometry(1, 16);
+  const before = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  const after = new THREE.Vector3();
+
+  meteorMilestoneFractions.forEach((fraction, index) => {
+    getMeteorLocalPoint(fraction, meteorTailLengthMax, center);
+    getMeteorLocalPoint(Math.max(0, fraction - 1 / meteorTailSegments), meteorTailLengthMax, before);
+    getMeteorLocalPoint(Math.min(1, fraction + 1 / meteorTailSegments), meteorTailLengthMax, after);
+
+    const radius = getMeteorTailRadius(fraction);
+    const patch = new THREE.Mesh(
+      geometry,
+      new THREE.MeshBasicMaterial({
+        color: meteorMilestoneColors[index],
+        transparent: true,
+        opacity: 0.86,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        toneMapped: false,
+      }),
+    );
+    patch.position.set(center.x, center.y, radius + 0.002);
+    patch.rotation.z = Math.atan2(after.y - before.y, after.x - before.x);
+    patch.renderOrder = 1;
+    patch.scale.set(
+      Math.min(0.18, Math.max(0.14, radius * 0.7)),
+      Math.min(0.06, Math.max(0.045, radius * 0.52)),
+      1,
+    );
+    tail.add(patch);
+  });
+}
+
+function createMeteor() {
+  meteorGroup = new THREE.Group();
+  meteorGroup.visible = false;
+  scene.add(meteorGroup);
+
+  const meteorHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.374, 20, 14),
+    new THREE.MeshStandardMaterial({
+      color: "#eaf5ff",
+      emissive: "#719dff",
+      emissiveIntensity: 0.42,
+      roughness: 0.36,
+      metalness: 0.18,
+    }),
+  );
+  meteorGroup.add(meteorHead);
+
+  const meteorGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: createMeteorGlowTexture(),
+    color: "#91baff",
+    transparent: true,
+    opacity: 0.54,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  }));
+  meteorGlow.scale.set(1.65, 1.65, 1);
+  meteorGroup.add(meteorGlow);
+
+  meteorTail = new THREE.Mesh(
+    createMeteorTubeGeometry(),
+    new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    }),
+  );
+  meteorGroup.add(meteorTail);
+  addMeteorMilestonePatches(meteorTail);
+
+  meteorMarkerHitTargets = milestoneDefinitions.map((milestone) => {
+    const hitTarget = new THREE.Mesh(
+      new THREE.SphereGeometry(meteorMilestoneHitRadius, 8, 6),
+      new THREE.MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        transparent: true,
+        opacity: 0,
+      }),
+    );
+    hitTarget.userData.milestoneId = milestone.id;
+    meteorGroup.add(hitTarget);
+    return hitTarget;
+  });
+}
+
+function getMeteorState(passIndex, passStartElapsed, profileIndex) {
+  const profile = meteorProfiles[profileIndex];
+  const aspect = system.clientWidth / Math.max(system.clientHeight, 1);
+  const viewHalfHeight = (initialDistance - profile.depth) * Math.tan(THREE.MathUtils.degToRad(21));
+  const viewHalfWidth = viewHalfHeight * aspect;
+  const tailLength = Math.min(meteorTailLengthMax, viewHalfWidth * 0.725);
+  const direction = passIndex % 2 === 0 ? 1 : -1;
+  const edgeMargin = meteorEnvelopeRadius + 0.15;
+
+  return {
+    profile,
+    profileIndex,
+    passIndex,
+    passStartElapsed,
+    direction,
+    viewHalfHeight,
+    viewHalfWidth,
+    tailLength,
+    travel: viewHalfWidth * 2,
+    startX: direction > 0
+      ? -viewHalfWidth + tailLength + edgeMargin
+      : viewHalfWidth - tailLength - edgeMargin,
+  };
+}
+
+function distanceToMeteorOrbit(point, orbitPlane) {
+  const height = point.x * orbitPlane.normalX + point.y * orbitPlane.normalY + point.z * orbitPlane.normalZ;
+  const radialDistance = Math.sqrt(Math.max(0, point.lengthSq() - height * height));
+  return Math.hypot(radialDistance - orbitPlane.radius, height);
+}
+
+function isMeteorFormationInFrame(state, progress) {
+  const frameDepth = initialDistance - state.profile.depth;
+  const halfHeight = frameDepth * Math.tan(THREE.MathUtils.degToRad(21));
+  const halfWidth = halfHeight * system.clientWidth / Math.max(system.clientHeight, 1);
+
+  for (let tailStep = 0; tailStep <= 20; tailStep += 1) {
+    getMeteorPoint(state, progress, tailStep / 20);
+    if (
+      Math.abs(meteorPoint.x) + meteorEnvelopeRadius >= halfWidth ||
+      Math.abs(meteorPoint.y) + meteorEnvelopeRadius >= halfHeight
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isMeteorFormationOffscreen(state) {
+  const frameDepth = initialDistance - state.profile.depth;
+  const halfWidth = frameDepth * Math.tan(THREE.MathUtils.degToRad(21)) *
+    system.clientWidth / Math.max(system.clientHeight, 1);
+
+  for (let tailStep = 0; tailStep <= 20; tailStep += 1) {
+    getMeteorPoint(state, 1, tailStep / 20);
+    if (state.direction > 0) {
+      if (meteorPoint.x - meteorEnvelopeRadius <= halfWidth) {
+        return false;
+      }
+    } else if (meteorPoint.x + meteorEnvelopeRadius >= -halfWidth) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isMeteorPathClear(state) {
+  const sunClearance = sunRadius * 1.09 + meteorCollisionClearance;
+  const planetClearances = planetDefinitions.map((definition) => definition.radius * 1.1 + meteorCollisionClearance);
+  if (!isMeteorFormationInFrame(state, 0) || !isMeteorFormationOffscreen(state)) {
+    return false;
+  }
+
+  for (let timeStep = 0; timeStep <= meteorPassDuration * 2; timeStep += 1) {
+    const travelTime = timeStep * 0.5;
+    const progress = travelTime / meteorPassDuration;
+    const elapsed = state.passStartElapsed + travelTime;
+    planetDefinitions.forEach((definition, index) => {
+      const angle = THREE.MathUtils.degToRad(definition.phase) + elapsed * (Math.PI * 2 / definition.orbitPeriod);
+      setOrbitalPosition(meteorPlanetPositions[index], definition, angle);
+    });
+
+    for (let tailStep = 0; tailStep <= 20; tailStep += 1) {
+      getMeteorPoint(state, progress, tailStep / 20);
+      if (meteorPoint.length() < sunClearance) {
+        return false;
+      }
+
+      if (meteorOrbitPlanes.some((orbitPlane) => distanceToMeteorOrbit(meteorPoint, orbitPlane) < meteorOrbitClearance)) {
+        return false;
+      }
+
+      for (let planetIndex = 0; planetIndex < planetDefinitions.length; planetIndex += 1) {
+        if (meteorPoint.distanceTo(meteorPlanetPositions[planetIndex]) < planetClearances[planetIndex]) {
+          return false;
+        }
+      }
+    }
+  }
+
+  return true;
+}
+
+function findSafeMeteorState(passIndex, passStartElapsed) {
+  const profileCount = meteorProfiles.length;
+  const startIndex = (passIndex * 13) % profileCount;
+
+  for (let offset = 0; offset < profileCount; offset += 1) {
+    const profileIndex = (startIndex + offset) % profileCount;
+    if (profileIndex === meteorPreviousProfile) {
+      continue;
+    }
+
+    const candidate = getMeteorState(passIndex, passStartElapsed, profileIndex);
+    if (candidate.viewHalfHeight <= 0) {
+      continue;
+    }
+    if (isMeteorPathClear(candidate)) {
+      meteorPreviousProfile = profileIndex;
+      return candidate;
+    }
+  }
+
+  console.warn("No collision-free timeline meteor route was found; this pass will be skipped.");
+  return null;
+}
+
+function setMeteorVisible(isVisible) {
+  if (!meteorGroup) {
+    return;
+  }
+  meteorGroup.visible = isVisible;
+}
+
+function updateMeteor(elapsedSeconds) {
+  if (!meteorGroup) {
+    return;
+  }
+
+  let progress;
+  if (reducedMotion) {
+    if (!meteorState || meteorPassIndex !== 0) {
+      meteorPassIndex = 0;
+      meteorState = findSafeMeteorState(0, 0);
+    }
+    progress = 0.15;
+  } else {
+    const elapsedSinceEpoch = elapsedSeconds - meteorEpoch;
+    if (elapsedSinceEpoch < 0) {
+      setMeteorVisible(false);
+      return;
+    }
+
+    const cycleDuration = meteorPassDuration + meteorGapDuration;
+    const passIndex = Math.floor(elapsedSinceEpoch / cycleDuration);
+    const passElapsed = elapsedSinceEpoch - passIndex * cycleDuration;
+    if (passElapsed >= meteorPassDuration) {
+      setMeteorVisible(false);
+      return;
+    }
+
+    if (passIndex !== meteorPassIndex) {
+      meteorPassIndex = passIndex;
+      meteorState = findSafeMeteorState(passIndex, meteorEpoch + passIndex * cycleDuration);
+    }
+    if (!meteorState) {
+      setMeteorVisible(false);
+      return;
+    }
+    progress = passElapsed / meteorPassDuration;
+  }
+
+  if (!meteorState) {
+    setMeteorVisible(false);
+    return;
+  }
+
+  meteorTail.scale.x = meteorState.tailLength / meteorTailLengthMax;
+  getMeteorHeadPosition(meteorState, progress, meteorGroup.position);
+  meteorGroup.rotation.set(0, 0, getMeteorHeading(meteorState, progress));
+  meteorMarkerHitTargets.forEach((hitTarget, index) => {
+    const tailFraction = meteorMilestoneFractions[index];
+    getMeteorLocalPoint(tailFraction, meteorState.tailLength, hitTarget.position);
+    hitTarget.position.z = getMeteorTailRadius(tailFraction) * 0.8;
+  });
+  setMeteorVisible(true);
+}
+
+function openMeteorMilestone(id) {
+  const milestone = milestoneDefinitions.find((item) => item.id === id);
+  if (!milestone) {
+    return;
+  }
+
+  system.dispatchEvent(new CustomEvent("universe:open-milestone", {
+    bubbles: true,
+    detail: milestone,
+  }));
+}
+
+function bindMeteorMilestones() {
+  system.querySelectorAll("[data-milestone]").forEach((button) => {
+    button.addEventListener("click", () => openMeteorMilestone(button.dataset.milestone));
+  });
+}
+
 function setOrbitalPosition(target, definition, angle, radius = definition.orbitRadius) {
   const inclination = THREE.MathUtils.degToRad(definition.inclination);
   const ascendingNode = THREE.MathUtils.degToRad(definition.ascendingNode);
@@ -518,11 +1053,11 @@ function buildScene(profileTexture) {
     depthTest: true,
     depthWrite: true,
   });
-  const photo = new THREE.Mesh(
-    createSphericalCapGeometry(sunRadius + 0.006, Math.asin(0.86)),
-    photoMaterial,
-  );
-  sunGroup.add(photo);
+  const photoRadius = sunRadius + 0.006;
+  const photoAngle = Math.asin(0.86);
+  const frontPhoto = new THREE.Mesh(createSphericalCapGeometry(photoRadius, photoAngle), photoMaterial);
+  const backPhoto = new THREE.Mesh(createSphericalCapGeometry(photoRadius, photoAngle, 24, 64, -1), photoMaterial);
+  sunGroup.add(frontPhoto, backPhoto);
 
   const coronaGeometry = new THREE.SphereGeometry(sunRadius * 1.09, 40, 28);
   const coronaMaterial = new THREE.MeshBasicMaterial({
@@ -640,6 +1175,7 @@ function buildScene(profileTexture) {
     orbitLines.set(definition.id, orbit);
   });
 
+  createMeteor();
 }
 
 function setPlanetPositions(elapsedSeconds) {
@@ -740,7 +1276,11 @@ function getOrbitalViewExtents() {
 }
 
 function resizeScene() {
-  if (!renderer || !camera || !system.classList.contains("webgl-active")) {
+  if (
+    !renderer ||
+    !camera ||
+    !(system.classList.contains("is-initializing") || system.classList.contains("webgl-active"))
+  ) {
     return;
   }
 
@@ -753,7 +1293,7 @@ function resizeScene() {
   const aspect = bounds.width / bounds.height;
   const extents = getOrbitalViewExtents();
   const requiredHalfFrame = Math.max(extents.halfHeight, extents.halfWidth / aspect);
-  initialDistance = requiredHalfFrame / Math.tan(fieldOfView / 2) * 1.08;
+  initialDistance = requiredHalfFrame / Math.tan(fieldOfView / 2) * 1.02;
   const initialTarget = new THREE.Vector3(0, 0, 0);
   initialCameraPosition.set(0, 0, initialDistance);
 
@@ -782,6 +1322,11 @@ function resizeScene() {
   controls.maxDistance = initialDistance * 2.1;
   controls.update();
   controls.saveState();
+  if (sceneReady && startTime) {
+    meteorEpoch = (performance.now() - startTime) / 1000;
+    meteorPassIndex = -1;
+    meteorState = null;
+  }
   needsRender = true;
   updateScreenTargets();
   scheduleFrame();
@@ -791,15 +1336,85 @@ function selectMeshAtEvent(event) {
   const bounds = canvas.getBoundingClientRect();
   pointerNdc.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
   pointerNdc.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+  camera.updateMatrixWorld();
+  scene.updateMatrixWorld(true);
   raycaster.setFromCamera(pointerNdc, camera);
-  const targets = [sunMesh, ...planetMeshes.values()];
+  const targets = [sunMesh, ...planetMeshes.values(), ...(meteorGroup.visible ? meteorMarkerHitTargets : [])];
   const intersection = raycaster.intersectObjects(targets, false)[0];
   if (!intersection) {
     return;
   }
 
+  if (intersection.object.userData.milestoneId) {
+    openMeteorMilestone(intersection.object.userData.milestoneId);
+    return;
+  }
+
   const selection = system.querySelector(`[data-modal="${intersection.object.userData.modalId}"]`);
   selection?.click();
+}
+
+function trackPointerDown(event) {
+  pointerInteraction.clickAllowed = false;
+  if (!event.isPrimary || event.button !== 0) {
+    pointerInteraction.pointerId = null;
+    return;
+  }
+
+  pointerInteraction.pointerId = event.pointerId;
+  pointerInteraction.startX = event.clientX;
+  pointerInteraction.startY = event.clientY;
+  pointerInteraction.moved = false;
+  pointerInteraction.clickAllowed = false;
+  pointerInteraction.upPointerId = null;
+}
+
+function trackPointerMove(event) {
+  if (event.pointerId !== pointerInteraction.pointerId) {
+    return;
+  }
+
+  if (Math.hypot(event.clientX - pointerInteraction.startX, event.clientY - pointerInteraction.startY) > 7) {
+    pointerInteraction.moved = true;
+  }
+}
+
+function trackPointerUp(event) {
+  if (event.pointerId !== pointerInteraction.pointerId) {
+    return;
+  }
+
+  pointerInteraction.clickAllowed = !pointerInteraction.moved;
+  pointerInteraction.upX = event.clientX;
+  pointerInteraction.upY = event.clientY;
+  pointerInteraction.upPointerId = event.pointerId;
+  pointerInteraction.pointerId = null;
+}
+
+function cancelPointerInteraction(event) {
+  if (event.pointerId !== pointerInteraction.pointerId) {
+    return;
+  }
+
+  pointerInteraction.pointerId = null;
+  pointerInteraction.clickAllowed = false;
+  pointerInteraction.upPointerId = null;
+}
+
+function selectMeshOnClick(event) {
+  if (
+    !pointerInteraction.clickAllowed ||
+    ("pointerId" in event && event.pointerId !== pointerInteraction.upPointerId) ||
+    Math.hypot(event.clientX - pointerInteraction.upX, event.clientY - pointerInteraction.upY) > 7
+  ) {
+    pointerInteraction.clickAllowed = false;
+    pointerInteraction.upPointerId = null;
+    return;
+  }
+
+  pointerInteraction.clickAllowed = false;
+  pointerInteraction.upPointerId = null;
+  selectMeshAtEvent(event);
 }
 
 function resetView() {
@@ -839,13 +1454,26 @@ function renderFrame(time) {
 
   const elapsed = startTime ? (time - startTime) / 1000 : 0;
   setPlanetPositions(elapsed);
+  updateMeteor(elapsed);
   if (!reducedMotion) {
     flareGroup.rotation.z = Math.sin(time * 0.00012) * 0.035;
   }
 
   controls.update();
   updateScreenTargets();
-  renderer.render(scene, camera);
+  try {
+    renderer.render(scene, camera);
+  } catch (error) {
+    showFallback("The 3D scene could not be rendered. The static planet view is available instead.", error);
+    return;
+  }
+  if (!sceneReady) {
+    sceneReady = true;
+    system.classList.remove("is-initializing");
+    system.classList.add("webgl-active");
+    resetButton.hidden = false;
+    sceneStatus.hidden = true;
+  }
   lastFrameTime = time;
   needsRender = false;
 
@@ -889,15 +1517,12 @@ function initializeScene(profileTexture) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   minimumFrameTime = mobile ? 1000 / 30 : 1000 / 60;
 
-  system.classList.add("webgl-active");
-  resetButton.hidden = false;
-  sceneStatus.hidden = true;
   resizeScene();
   updateScreenTargets();
 
   controls.addEventListener("change", () => {
     needsRender = true;
-    settlingUntil = performance.now() + 450;
+    settlingUntil = performance.now() + 120;
     scheduleFrame();
   });
   controls.addEventListener("start", () => {
@@ -907,11 +1532,15 @@ function initializeScene(profileTexture) {
   });
   controls.addEventListener("end", () => {
     system.classList.remove("is-dragging");
-    settlingUntil = performance.now() + 650;
+    settlingUntil = performance.now() + 120;
     scheduleFrame();
   });
 
-  canvas.addEventListener("click", selectMeshAtEvent);
+  canvas.addEventListener("pointerdown", trackPointerDown);
+  canvas.addEventListener("pointermove", trackPointerMove);
+  canvas.addEventListener("pointerup", trackPointerUp);
+  canvas.addEventListener("pointercancel", cancelPointerInteraction);
+  canvas.addEventListener("click", selectMeshOnClick);
   canvas.addEventListener("contextmenu", (event) => event.preventDefault());
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -939,6 +1568,10 @@ function initializeScene(profileTexture) {
   reducedMotionQuery.addEventListener("change", (event) => {
     reducedMotion = event.matches;
     startTime = performance.now();
+    meteorEpoch = 0;
+    meteorPassIndex = -1;
+    meteorPreviousProfile = -1;
+    meteorState = null;
     needsRender = true;
     scheduleFrame();
   });
@@ -950,10 +1583,22 @@ function initializeScene(profileTexture) {
 }
 
 function startScene() {
-  if (!system || !canvas || !resetButton || !sceneStatus || !profileTrigger || !profileName || planetButtons.length !== 5) {
+  if (
+    !system ||
+    !canvas ||
+    !resetButton ||
+    !sceneStatus ||
+    !profileTrigger ||
+    !profileName ||
+    planetButtons.length !== 5 ||
+    !meteorFallbackList ||
+    !meteorMilestonePanel
+  ) {
     console.error("The About 3D scene is missing required markup or one of its five planet controls.");
     return;
   }
+
+  bindMeteorMilestones();
 
   const contextAttributes = {
     alpha: true,
