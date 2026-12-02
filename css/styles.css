@@ -578,8 +578,31 @@ h1 {
 .home-page .hero__copy {
   position: relative;
   z-index: 3;
-  width: min(66%, 790px);
+  width: min(80%, 1060px);
   padding: 1.6rem 0 0 clamp(1rem, 3.8vw, 3.2rem);
+}
+
+.hero__identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(132px, 14vw, 190px);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+.hero__intro {
+  min-width: 0;
+}
+
+.hero__portrait {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid rgba(133, 176, 255, 0.78);
+  border-radius: 50%;
+  background: #10182d;
+  box-shadow: 0 0 0 6px rgba(92, 130, 221, 0.12), 0 0 34px rgba(58, 128, 255, 0.28), 0 0 54px rgba(149, 83, 242, 0.16);
+  object-fit: cover;
+  object-position: 50% 38%;
 }
 
 .hero__eyebrow {
@@ -923,6 +946,11 @@ h1 {
     padding-top: 0.8rem;
   }
 
+  .hero__identity {
+    grid-template-columns: minmax(0, 1fr) clamp(120px, 22vw, 170px);
+    gap: clamp(0.9rem, 3vw, 1.5rem);
+  }
+
   .hero__copy h1 {
     font-size: clamp(3.35rem, 10vw, 5.3rem);
   }
@@ -1005,19 +1033,34 @@ h1 {
     padding-top: 2.2rem;
   }
 
+  .hero__identity {
+    grid-template-columns: minmax(0, 1fr) clamp(64px, 18vw, 82px);
+    gap: 0.65rem;
+  }
+
+  .hero__eyebrow {
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+    font-size: 0.76rem;
+  }
+
+  .hero__eyebrow-line {
+    width: clamp(36px, 14vw, 74px);
+  }
+
   .hero__copy h1 {
-    font-size: clamp(2.2rem, 11vw, 3.4rem);
+    font-size: clamp(1.7rem, 7.8vw, 2.45rem);
     letter-spacing: -0.07em;
   }
 
   .hero__role {
     margin-top: 0.4rem;
-    font-size: clamp(1.35rem, 6.4vw, 1.9rem);
+    font-size: clamp(1.1rem, 5vw, 1.4rem);
   }
 
   .hero__description {
     max-width: 34rem;
-    font-size: 1rem;
+    font-size: 0.94rem;
   }
 
   .hero__actions {
@@ -1052,35 +1095,6 @@ h1 {
     width: 26px;
     height: 26px;
   }
-}
-
-.profile-placeholder {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  margin-top: 1rem;
-  color: #aeb8cc;
-  font-size: 0.82rem;
-}
-
-.profile-placeholder__frame {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px dashed rgba(160, 190, 238, 0.56);
-  border-radius: 50%;
-  background: rgba(5, 12, 26, 0.52);
-}
-
-.profile-placeholder__frame svg {
-  width: 21px;
-  height: 21px;
-  fill: none;
-  stroke: #b8c7df;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .home-page .site-footer {
@@ -1127,10 +1141,6 @@ h1 {
 
   .hero__actions {
     margin-top: 1.5rem;
-  }
-
-  .profile-placeholder {
-    margin-top: 0.5rem;
   }
 
   .quick-overview {
@@ -3022,16 +3032,47 @@ h1 {
 }
 
 .universe-profile__trigger {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   display: block;
   width: clamp(104px, 11vw, 140px);
   aspect-ratio: 1;
   padding: 0;
-  border: 2px solid rgba(151, 185, 255, 0.78);
+  border: 2px solid rgba(255, 204, 129, 0.9);
   border-radius: 50%;
   background: #10182d;
-  box-shadow: 0 0 0 5px rgba(92, 130, 221, 0.12), 0 0 32px rgba(58, 128, 255, 0.25), 0 0 56px rgba(149, 83, 242, 0.12);
+  box-shadow: 0 0 0 4px rgba(255, 174, 76, 0.12), 0 0 24px rgba(255, 127, 44, 0.34), 0 0 48px rgba(255, 184, 71, 0.2), 0 0 64px rgba(149, 83, 242, 0.1);
   cursor: pointer;
   transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.universe-profile__trigger::before {
+  position: absolute;
+  z-index: -1;
+  inset: -18%;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 6deg,
+      transparent 0deg 12deg, rgba(255, 176, 75, 0.62) 16deg, transparent 22deg 55deg,
+      rgba(255, 220, 127, 0.5) 59deg, transparent 65deg 104deg,
+      rgba(255, 137, 52, 0.58) 109deg, transparent 116deg 151deg,
+      rgba(255, 206, 110, 0.48) 157deg, transparent 163deg 205deg,
+      rgba(255, 155, 60, 0.6) 211deg, transparent 218deg 250deg,
+      rgba(255, 214, 125, 0.5) 256deg, transparent 262deg 302deg,
+      rgba(255, 156, 63, 0.58) 308deg, transparent 315deg 344deg,
+      rgba(255, 211, 121, 0.5) 350deg, transparent 356deg);
+  filter: blur(7px);
+  opacity: 0.72;
+  content: "";
+  pointer-events: none;
+  animation: solar-corona 42s linear infinite;
+}
+
+@keyframes solar-corona {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 .universe-profile__trigger:hover,
@@ -3052,6 +3093,7 @@ h1 {
   border-radius: inherit;
   background: #10182d;
   object-fit: cover;
+  object-position: 50% 38%;
 }
 
 .universe-profile__name {
