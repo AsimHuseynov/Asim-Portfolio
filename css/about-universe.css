@@ -1,0 +1,187 @@
+.universe-canvas {
+  display: none;
+}
+
+.planet-system.webgl-active {
+  display: block;
+  width: min(100%, 1120px);
+  height: clamp(480px, 72svh, 680px);
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(12, 19, 42, 0.12), transparent 62%),
+    linear-gradient(180deg, rgba(4, 8, 20, 0.08), rgba(4, 8, 20, 0.02));
+}
+
+.planet-system.webgl-active .universe-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.planet-system.webgl-active.is-dragging .universe-canvas {
+  cursor: grabbing;
+}
+
+.planet-system.webgl-active .planet-orbit {
+  display: none;
+}
+
+.planet-system.webgl-active .planet {
+  z-index: 3;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: transparent;
+  cursor: pointer;
+  pointer-events: none;
+  animation: none !important;
+  filter: none;
+  transform: none;
+  translate: -50% -50%;
+  transition: none;
+}
+
+.planet-system.webgl-active .planet::after {
+  display: none;
+}
+
+.planet-system.webgl-active .planet__label {
+  opacity: 0;
+  animation: none !important;
+  text-shadow: none;
+}
+
+.planet-system.webgl-active .planet:focus-visible,
+.planet-system.webgl-active .universe-profile__trigger:focus-visible {
+  outline: 2px solid #e8f2ff;
+  outline-offset: 5px;
+}
+
+.planet-system.webgl-active .universe-profile {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.planet-system.webgl-active .universe-profile__trigger {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: none;
+}
+
+.planet-system.webgl-active .universe-profile__trigger::before {
+  display: none;
+}
+
+.planet-system.webgl-active .universe-profile__trigger:hover,
+.planet-system.webgl-active .universe-profile__trigger:focus-visible {
+  filter: none;
+}
+
+.planet-system.webgl-active .universe-profile__photo {
+  visibility: hidden;
+}
+
+.planet-system.webgl-active .universe-profile__name {
+  position: absolute;
+  display: block;
+  max-width: calc(100% - 2rem);
+  height: 76px;
+  margin: 0;
+  overflow: visible;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.universe-reset-view {
+  position: absolute;
+  z-index: 5;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(164, 190, 245, 0.4);
+  border-radius: 999px;
+  background: rgba(8, 15, 33, 0.82);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25), inset 0 1px rgba(235, 243, 255, 0.08);
+  color: #eaf2ff;
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.universe-reset-view:hover,
+.universe-reset-view:focus-visible {
+  border-color: rgba(139, 174, 255, 0.8);
+  background: rgba(22, 33, 61, 0.94);
+}
+
+.universe-reset-view:focus-visible {
+  outline: 2px solid #d5e5ff;
+  outline-offset: 3px;
+}
+
+.universe-scene-status:not([hidden]) {
+  position: absolute;
+  z-index: 5;
+  right: 1rem;
+  bottom: 4.5rem;
+  max-width: min(28rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid rgba(164, 190, 245, 0.3);
+  border-radius: 12px;
+  background: rgba(8, 15, 33, 0.9);
+  color: #dbe7fb;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 800px) {
+  .planet-system.webgl-active {
+    height: clamp(460px, 72svh, 640px);
+    border-radius: 18px;
+  }
+
+  .planet-system.webgl-active .universe-reset-view {
+    right: 50%;
+    bottom: 0.75rem;
+    transform: translateX(50%);
+  }
+
+  .universe-scene-status:not([hidden]) {
+    right: 50%;
+    bottom: 4.1rem;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    transform: translateX(50%);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .universe-reset-view {
+    transition: none;
+  }
+}

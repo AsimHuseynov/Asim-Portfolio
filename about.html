@@ -4,13 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About · Asim Huseynov</title>
-  <meta name="description" content="Explore Asim Huseynov's personal universe and learn about his education, skills, interests, and goals.">
+  <meta name="description" content="Explore Asim Huseynov's personal universe and learn about his education, skills, qualifications, activities, and interests.">
   <meta name="theme-color" content="#070b14">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/about-universe.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body class="about-page">
   <a class="skip-link" href="#content">Skip to content</a>
@@ -43,6 +52,7 @@
     <section class="universe-hero" aria-labelledby="about-title">
       <h1 class="visually-hidden" id="about-title">About Asim Huseynov</h1>
       <div class="planet-system">
+        <canvas class="universe-canvas" id="universe-canvas" aria-hidden="true"></canvas>
         <div class="planet-orbit planet-orbit--outer" aria-hidden="true"></div>
         <div class="planet-orbit planet-orbit--inner" aria-hidden="true"></div>
         <button class="planet planet--education" type="button" data-modal="education" aria-haspopup="dialog" aria-controls="universe-modal">
@@ -50,6 +60,9 @@
         </button>
         <button class="planet planet--skills" type="button" data-modal="skills" aria-haspopup="dialog" aria-controls="universe-modal">
           <span class="planet__label">Skills</span>
+        </button>
+        <button class="planet planet--qualifications" type="button" data-modal="qualifications" aria-haspopup="dialog" aria-controls="universe-modal">
+          <span class="planet__label">Qualifications</span>
         </button>
         <div class="universe-profile">
           <button class="universe-profile__trigger" type="button" data-modal="about-me" aria-haspopup="dialog" aria-controls="universe-modal" aria-label="About Me">
@@ -67,9 +80,11 @@
         <button class="planet planet--interests" type="button" data-modal="interests" aria-haspopup="dialog" aria-controls="universe-modal">
           <span class="planet__label">Interests</span>
         </button>
-        <button class="planet planet--goals" type="button" data-modal="goals" aria-haspopup="dialog" aria-controls="universe-modal">
-          <span class="planet__label">Future Goals</span>
+        <button class="planet planet--activities" type="button" data-modal="activities" aria-haspopup="dialog" aria-controls="universe-modal">
+          <span class="planet__label">Activities</span>
         </button>
+        <button class="universe-reset-view" type="button" hidden>Reset View</button>
+        <p class="universe-scene-status" role="status" aria-live="polite" hidden></p>
       </div>
     </section>
   </main>
@@ -86,7 +101,22 @@
     <h2 class="modal-title" id="universe-modal-title">Education</h2>
     <div class="modal-copy">
       <p>I'm a first-year Computer Engineering student at ADA University.</p>
-      <p>I'm interested in technology and enjoy exploring how things work.</p>
+    </div>
+  </template>
+
+  <template id="qualifications-modal-content">
+    <p class="modal-eyebrow">Qualifications</p>
+    <h2 class="modal-title" id="universe-modal-title">Qualifications</h2>
+    <div class="modal-copy">
+      <p>Qualifications details will be added here when confirmed.</p>
+    </div>
+  </template>
+
+  <template id="activities-modal-content">
+    <p class="modal-eyebrow">Activities</p>
+    <h2 class="modal-title" id="universe-modal-title">Activities</h2>
+    <div class="modal-copy">
+      <p>Activities details will be added here when confirmed.</p>
     </div>
   </template>
 
@@ -126,10 +156,6 @@
           <li>Gaming.</li>
           <li>Watching films.</li>
         </ul>
-      </section>
-      <section class="modal-about-card modal-about-card--wide">
-        <h3>My Direction</h3>
-        <p>I'm still exploring different areas of technology and discovering which path suits me best. My goal is to build a career in a technology-related field.</p>
       </section>
     </div>
   </template>
@@ -182,18 +208,11 @@
     </div>
   </template>
 
-  <template id="goals-modal-content">
-    <p class="modal-eyebrow">Looking ahead</p>
-    <h2 class="modal-title" id="universe-modal-title">Future Goals</h2>
-    <div class="modal-copy">
-      <p>I'm still exploring different areas of technology and want to discover which path suits me best. My goal is to build a career in a technology-related field and work on things I enjoy.</p>
-    </div>
-  </template>
-
   <footer class="site-footer">
     <p>Asim Huseynov</p>
     <a href="https://github.com/AsimHuseynov/Asim-Portfolio">GitHub repository</a>
   </footer>
   <script src="js/main.js"></script>
+  <script type="module" src="js/about-universe.js"></script>
 </body>
 </html>

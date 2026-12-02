@@ -2951,8 +2951,8 @@ h1 {
   grid-template-rows: minmax(160px, 1fr) minmax(265px, auto) minmax(160px, 1fr);
   grid-template-areas:
     ". education ."
-    "skills profile interests"
-    ". goals .";
+    "skills profile qualifications"
+    "activities . interests";
   align-items: center;
   width: min(100%, 980px);
   min-height: 600px;
@@ -3240,35 +3240,33 @@ h1 {
   box-shadow: 0 0 28px rgba(43, 196, 216, 0.22), inset -18px -18px 34px rgba(0, 0, 0, 0.55), inset 8px 7px 17px rgba(221, 255, 255, 0.28);
 }
 
-.planet--goals {
+.planet--qualifications {
   --planet-orbit-duration: 306s;
-  --planet-orbit-delay: -76.5s;
+  --planet-orbit-delay: -61.2s;
   --planet-rotation-duration: 48s;
-  grid-area: goals;
   background:
-    repeating-linear-gradient(175deg, transparent 0 13px, rgba(255, 216, 180, 0.17) 14px 16px, rgba(105, 61, 110, 0.16) 17px 22px),
-    radial-gradient(circle at 29% 24%, #ffddb6 0, #cf8b85 19%, #77457e 49%, #17102e 100%);
-  box-shadow: 0 0 30px rgba(192, 100, 206, 0.24), inset -18px -18px 34px rgba(0, 0, 0, 0.58), inset 8px 7px 17px rgba(255, 236, 221, 0.3);
+    radial-gradient(ellipse at 68% 63%, rgba(147, 91, 67, 0.78) 0 9%, transparent 10%),
+    radial-gradient(ellipse at 43% 42%, rgba(235, 201, 145, 0.66) 0 7%, transparent 8%),
+    radial-gradient(circle at 29% 23%, #f5dfb3 0, #b37a56 21%, #60435a 56%, #141027 100%);
+  box-shadow: 0 0 28px rgba(224, 166, 100, 0.24), inset -18px -18px 34px rgba(0, 0, 0, 0.58), inset 8px 7px 17px rgba(255, 234, 205, 0.28);
+}
+
+.planet--activities {
+  --planet-orbit-duration: 308s;
+  --planet-orbit-delay: -123.2s;
+  --planet-rotation-duration: 52s;
+  background:
+    repeating-linear-gradient(155deg, transparent 0 15px, rgba(190, 235, 205, 0.16) 16px 18px, rgba(46, 99, 91, 0.2) 19px 24px),
+    radial-gradient(circle at 29% 24%, #c1e8c5 0, #528d7d 22%, #24535a 54%, #071727 100%);
+  box-shadow: 0 0 28px rgba(83, 201, 157, 0.22), inset -18px -18px 34px rgba(0, 0, 0, 0.56), inset 8px 7px 17px rgba(222, 255, 230, 0.28);
 }
 
 .planet--education,
 .planet--skills,
 .planet--interests,
-.planet--goals {
+.planet--qualifications,
+.planet--activities {
   grid-area: auto;
-}
-
-.planet--goals::before {
-  position: absolute;
-  z-index: 0;
-  width: 146%;
-  height: 35%;
-  border: 2px solid rgba(229, 197, 255, 0.72);
-  border-radius: 50%;
-  box-shadow: 0 0 10px rgba(192, 122, 255, 0.34), inset 0 0 8px rgba(192, 122, 255, 0.23);
-  content: "";
-  pointer-events: none;
-  transform: rotate(-24deg);
 }
 
 .universe-modal:not([open]) {
@@ -3862,11 +3860,12 @@ h1 {
 
   .planet-system {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: 200px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 200px repeat(3, minmax(0, 1fr));
     grid-template-areas:
       "profile profile"
       "education skills"
-      "interests goals";
+      "qualifications activities"
+      "interests interests";
     height: clamp(420px, 112vw, 460px);
     min-height: 0;
     gap: 0;
@@ -3935,10 +3934,6 @@ h1 {
   .planet__label {
     max-width: 85%;
     font-size: 0.9rem;
-  }
-
-  .planet--goals::before {
-    display: none;
   }
 
   .universe-profile__trigger {
@@ -4027,14 +4022,44 @@ h1 {
   }
 
   .planet--skills {
+    translate: calc(-50% + var(--planet-orbit-radius-x) * 0.9511) calc(-50% - var(--planet-orbit-radius-y) * 0.3090);
+  }
+
+  .planet--qualifications {
+    translate: calc(-50% + var(--planet-orbit-radius-x) * 0.5878) calc(-50% + var(--planet-orbit-radius-y) * 0.8090);
+  }
+
+  .planet--activities {
+    translate: calc(-50% - var(--planet-orbit-radius-x) * 0.5878) calc(-50% + var(--planet-orbit-radius-y) * 0.8090);
+  }
+
+  .planet--interests {
+    translate: calc(-50% - var(--planet-orbit-radius-x) * 0.9511) calc(-50% - var(--planet-orbit-radius-y) * 0.3090);
+  }
+}
+
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+  .planet {
+    --planet-orbit-radius-y: clamp(150px, 45vw, 175px);
+  }
+
+  .planet--education {
+    translate: calc(-50% - var(--planet-orbit-radius-x) * 0.7) calc(-50% - var(--planet-orbit-radius-y) * 0.7);
+  }
+
+  .planet--skills {
+    translate: calc(-50% + var(--planet-orbit-radius-x) * 0.7) calc(-50% - var(--planet-orbit-radius-y) * 0.7);
+  }
+
+  .planet--qualifications {
+    translate: calc(-50% + var(--planet-orbit-radius-x)) -50%;
+  }
+
+  .planet--activities {
     translate: calc(-50% - var(--planet-orbit-radius-x)) -50%;
   }
 
   .planet--interests {
-    translate: calc(-50% + var(--planet-orbit-radius-x)) -50%;
-  }
-
-  .planet--goals {
     translate: -50% calc(-50% + var(--planet-orbit-radius-y));
   }
 }
