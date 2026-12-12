@@ -171,6 +171,20 @@ if (
   let modalPointerGesture = null;
   let suppressClickAfterDrag = false;
 
+  const stopPanelInputPropagation = (event) => {
+    if (
+      activeInformation?.type === "planet" &&
+      event.target instanceof Node &&
+      modalPanel.contains(event.target)
+    ) {
+      event.stopPropagation();
+    }
+  };
+
+  ["pointerdown", "pointermove", "pointerup", "pointercancel", "wheel", "touchstart", "touchmove", "touchend", "touchcancel"].forEach((type) => {
+    document.addEventListener(type, stopPanelInputPropagation, { capture: true, passive: true });
+  });
+
   document.addEventListener("pointerdown", (event) => {
     suppressClickAfterDrag = false;
     if (!activeInformation || !event.isPrimary || event.button !== 0) {
@@ -270,10 +284,6 @@ if (
 
   modalClose.addEventListener("click", () => closeActiveInformation());
   meteorMilestoneClose.addEventListener("click", () => closeActiveInformation());
-
-  ["pointerdown", "pointermove", "pointerup", "pointercancel", "wheel", "touchstart", "touchmove", "touchend", "touchcancel"].forEach((type) => {
-    modalPanel.addEventListener(type, (event) => event.stopPropagation());
-  });
 
   document.addEventListener("click", (event) => {
     if (!activeInformation) {
