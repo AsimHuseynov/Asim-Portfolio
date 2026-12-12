@@ -34,24 +34,37 @@ Includes three academic projects:
 - Git and GitHub
 - GitHub Pages
 
+
 ## Project Structure
 
 ```text
 Asim-Portfolio/
-├── index.html
-├── about.html
-├── projects.html
+├── assets/
+│   ├── about-background.png
+│   ├── favicon.svg
+│   ├── home-background.png
+│   ├── logic-gates.png
+│   ├── profile-photo.jpg
+│   ├── profile-photo.png
+│   ├── project-2.png
+│   ├── projects-background.png
+│   └── robotics-ev3.png
 ├── css/
 │   ├── styles.css
 │   └── about-universe.css
 ├── js/
 │   ├── main.js
 │   └── about-universe.js
-├── assets/
-│   ├── favicon.svg
-│   └── profile-photo.png
-└── README.md
+├── about.html
+├── education.html
+├── goals.html
+├── index.html
+├── interests.html
+├── projects.html
+├── README.md
+└── skills.html
 ```
+
 
 ## Running Locally
 
