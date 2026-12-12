@@ -1,27 +1,77 @@
-# Asim Huseynov — Portfolio
+# Asim Huseynov — Personal Portfolio
 
-Personal portfolio website for Asim Huseynov, a Computer Engineering student. The site uses HTML, CSS, and JavaScript and can be hosted on GitHub Pages without a build step. The About page loads a pinned Three.js ES module from jsDelivr.
+A personal portfolio website introducing my background, skills, interests, and projects as a Computer Engineering student.
+
+The website is built using HTML, CSS, and JavaScript and is hosted on GitHub Pages.
 
 ## Pages
 
-- **Home** (`index.html`) — name, major, a short introduction, a profile photo placeholder, and a link to Projects.
-- **About** (`about.html`) — an interactive 3D personal universe with a profile-photo Sun and five planet panels: Education, Skills, Qualifications, Activities, and Interests. A static CSS scene remains available when WebGL cannot start.
-- **Projects** (`projects.html`) — navigation placeholder. Project details come in a later phase.
+### Home
+- Personal introduction and profile photo.
+- Overview of my academic background and interests.
+- Navigation to other sections of the portfolio.
 
-## Project structure
+### About
+- Interactive 3D cosmic-themed environment.
+- Central Sun featuring my profile photo.
+- Interactive planets representing Education, Skills, Qualifications, Activities, and Interests.
+- Information panels with interactive navigation and mobile-friendly scrolling.
+- Responsive fallback for devices where WebGL is unavailable.
 
+### Projects
+Includes three academic projects:
+
+1. **Logic Gates** — Construction and demonstration of basic logic gates.
+2. **Hour of Code** — An educational project introducing programming concepts.
+3. **Robotics** — A LEGO Mindstorms EV3 project focused on programming a robot to follow a line.
+
+## Technologies Used
+
+- HTML5
+- CSS3
+- JavaScript
+- Three.js
+- Git and GitHub
+- GitHub Pages
+
+## Project Structure
+
+```text
+Asim-Portfolio/
+├── index.html
+├── about.html
+├── projects.html
+├── css/
+│   ├── styles.css
+│   └── about-universe.css
+├── js/
+│   ├── main.js
+│   └── about-universe.js
+├── assets/
+│   ├── favicon.svg
+│   └── profile-photo.png
+└── README.md
 ```
-index.html
-about.html
-projects.html
-css/styles.css
-css/about-universe.css
-js/main.js
-js/about-universe.js
-assets/favicon.svg
-assets/profile-photo.png
+
+## Running Locally
+
+To preview the website locally, serve the project folder using a local HTTP server.
+
+For example:
+
+```bash
+python -m http.server 8000
 ```
 
-## Preview locally
+Then open:
 
-Serve the project over HTTP so the About page's ES modules can load. For example, run `python -m http.server 8000` from the project root and open `http://localhost:8000/about.html`. No packages need to be installed.
+`http://localhost:8000`
+
+## Live Website
+
+[Visit my portfolio](https://asimhuseynov.github.io/Asim-Portfolio/)
+
+## Author
+
+**Asim Huseynov**  
+Computer Engineering Student
