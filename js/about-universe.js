@@ -6,7 +6,6 @@ const canvas = document.querySelector("#universe-canvas");
 const resetButton = document.querySelector(".universe-reset-view");
 const sceneStatus = document.querySelector(".universe-scene-status");
 const profileTrigger = document.querySelector(".universe-profile__trigger");
-const profileName = document.querySelector(".universe-profile__name");
 const planetButtons = [...document.querySelectorAll(".planet-system .planet[data-modal]")];
 const meteorFallbackList = document.querySelector(".meteor-fallback-list");
 const meteorMilestonePanel = document.querySelector(".meteor-milestone-panel");
@@ -1170,6 +1169,7 @@ function buildScene(profileTexture) {
       depthWrite: false,
     });
     const orbit = new THREE.LineLoop(createOrbitGeometry(definition), orbitMaterial);
+    orbit.visible = false;
     orbit.renderOrder = -1;
     scene.add(orbit);
     orbitLines.set(definition.id, orbit);
@@ -1238,11 +1238,6 @@ function updateScreenTargets() {
 
   const sunPoint = projectWorldPoint(sunMesh, sunRadius, width, height);
   positionSelectionTarget(profileTrigger, sunPoint);
-  profileName.style.left = `${sunPoint.x}px`;
-  profileName.style.top = `${sunPoint.y + sunPoint.diameter * 0.5 + (desktopQuery.matches ? 1 : -20)}px`;
-  const nameWidth = Math.min(desktopQuery.matches ? 250 : 150, width - 32);
-  profileName.style.width = `${nameWidth}px`;
-  profileName.style.height = `${nameWidth * 100 / 360}px`;
 }
 
 function updateOrbitGeometries() {
@@ -1589,7 +1584,6 @@ function startScene() {
     !resetButton ||
     !sceneStatus ||
     !profileTrigger ||
-    !profileName ||
     planetButtons.length !== 5 ||
     !meteorFallbackList ||
     !meteorMilestonePanel

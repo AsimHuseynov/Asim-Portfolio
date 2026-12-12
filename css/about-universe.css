@@ -243,17 +243,6 @@
   visibility: hidden;
 }
 
-.planet-system.webgl-active .universe-profile__name {
-  position: absolute;
-  display: block;
-  max-width: calc(100% - 2rem);
-  height: 76px;
-  margin: 0;
-  overflow: visible;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
 .universe-reset-view {
   position: absolute;
   z-index: 5;

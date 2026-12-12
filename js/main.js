@@ -178,6 +178,11 @@ if (
       return;
     }
 
+    if (isInsideActivePanel(event.clientX, event.clientY)) {
+      modalPointerGesture = null;
+      return;
+    }
+
     modalPointerGesture = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -266,6 +271,10 @@ if (
   modalClose.addEventListener("click", () => closeActiveInformation());
   meteorMilestoneClose.addEventListener("click", () => closeActiveInformation());
 
+  ["pointerdown", "pointermove", "pointerup", "pointercancel", "wheel", "touchstart", "touchmove", "touchend", "touchcancel"].forEach((type) => {
+    modalPanel.addEventListener(type, (event) => event.stopPropagation());
+  });
+
   document.addEventListener("click", (event) => {
     if (!activeInformation) {
       return;
@@ -307,40 +316,6 @@ if (
 
     closeActiveInformation(false);
   }, true);
-
-  document.addEventListener("wheel", (event) => {
-    if (!activeInformation || !isInsideActivePanel(event.clientX, event.clientY)) {
-      return;
-    }
-
-    const panel = activeInformation.type === "planet" ? modalPanel : meteorMilestonePanel;
-    panel.scrollTop += event.deltaY;
-    event.preventDefault();
-  }, { capture: true, passive: false });
-
-  let lastTouchY = null;
-  document.addEventListener("touchstart", (event) => {
-    const touch = event.touches[0];
-    lastTouchY = activeInformation && touch && isInsideActivePanel(touch.clientX, touch.clientY)
-      ? touch.clientY
-      : null;
-  }, { capture: true, passive: true });
-
-  document.addEventListener("touchmove", (event) => {
-    const touch = event.touches[0];
-    if (!activeInformation || lastTouchY === null || !touch) {
-      return;
-    }
-
-    const panel = activeInformation.type === "planet" ? modalPanel : meteorMilestonePanel;
-    panel.scrollTop += lastTouchY - touch.clientY;
-    lastTouchY = touch.clientY;
-    event.preventDefault();
-  }, { capture: true, passive: false });
-
-  document.addEventListener("touchend", () => {
-    lastTouchY = null;
-  }, { capture: true, passive: true });
 
   document.addEventListener("keydown", (event) => {
     if (!activeInformation) {
